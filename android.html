@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#24090f">
+<title>Leks'Academy pour Android</title>
+<meta name="description" content="Téléchargez l'application Android Leks'Academy, par Leks'Fisca.">
+<meta property="og:title" content="Leks'Academy pour Android">
+<meta property="og:description" content="Fiscalité, comptabilité et droit : 27 tomes, 582 questions. Par Leks'Fisca.">
+<meta property="og:image" content="https://daveyoril-jpg.github.io/icons/icon-512.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--lea:#24090f;--gold:#c9a75e;--gold-hi:#efdba6;--gold-lo:#8a6a2b;--ivory:#f4efe4;--serif:"Cormorant Garamond",Garamond,"Times New Roman",serif;--sans:"Instrument Sans",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 50% 0%,#4a1420 0%,var(--lea) 55%,#140407 100%);color:var(--ivory);font:16px/1.55 var(--sans);display:flex;justify-content:center;padding:max(28px,env(safe-area-inset-top)) 20px 40px}
+main{width:100%;max-width:440px;text-align:center}
+img{width:112px;height:112px;border-radius:26px;box-shadow:0 10px 40px #0008,0 0 0 1px #c9a75e55}
+h1{font:600 40px/1.1 var(--serif);color:var(--gold-hi);margin:18px 0 2px}
+.by{font:italic 500 20px var(--serif);color:var(--gold)}
+.q{font:italic 500 19px/1.4 var(--serif);color:#e8dfccdd;margin:18px 6px 26px}
+.dl{display:flex;align-items:center;justify-content:center;gap:12px;padding:17px 22px;border-radius:999px;background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:var(--lea);font-weight:600;font-size:17px;text-decoration:none;box-shadow:0 8px 24px #0006}
+.dl svg{width:22px;height:22px}
+.meta{font-size:13px;color:#cdb9a3aa;margin:10px 0 28px}
+ol{text-align:left;margin:0;padding:18px 18px 18px 38px;border:1px solid #c9a75e44;border-radius:18px;background:#ffffff06}
+li{margin:6px 0;color:#efe6d6}
+li b{color:var(--gold-hi);font-weight:600}
+.alt{margin-top:26px;font-size:14px;color:#cdb9a3cc}
+.alt a,.share{color:var(--gold-hi)}
+.share{display:inline-block;margin-top:14px;background:none;border:1px solid var(--gold-lo);border-radius:999px;padding:10px 18px;font:inherit;font-size:14px;cursor:pointer}
+footer{margin-top:34px;font:italic 600 22px var(--serif);color:var(--gold-hi)}
+footer small{display:block;font:500 10px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:#cdb9a399;margin-bottom:4px;font-style:normal}
+</style>
+</head>
+<body>
+<main>
+  <img src="icons/icon-512.png" alt="">
+  <h1>Leks'Academy</h1>
+  <div class="by">par Leks'Fisca</div>
+  <p class="q">«&nbsp;Ta seule limite, c'est toi. Cela demande du courage.&nbsp;»</p>
+
+  <a class="dl" href="leks-academy.apk" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 19h14"/></svg>Télécharger pour Android</a>
+  <div class="meta">Version 1.2 · 0,7 Mo · Android 5 ou plus récent</div>
+
+  <ol>
+    <li>Touchez <b>Télécharger pour Android</b>.</li>
+    <li>Ouvrez le fichier <b>leks-academy.apk</b> une fois téléchargé.</li>
+    <li>Si le téléphone le demande, autorisez l'installation depuis <b>cette source</b> (Chrome ou Fichiers).</li>
+    <li>Touchez <b>Installer</b>, puis ouvrez Leks'Academy.</li>
+  </ol>
+
+  <p class="alt">Sur iPhone : ouvrez <a href="/">daveyoril-jpg.github.io</a> dans Safari, puis Partager → « Sur l'écran d'accueil ».</p>
+  <button class="share" id="share">Partager cette page</button>
+
+  <footer><small>Une création signée</small>Leks'Fisca</footer>
+</main>
+<script>
+document.getElementById('share').onclick=async()=>{const url=location.origin+'/android.html',text="Leks'Academy, l'appli de fiscalité, comptabilité et droit par Leks'Fisca :";try{if(navigator.share)await navigator.share({title:"Leks'Academy",text,url});else{await navigator.clipboard.writeText(text+' '+url);alert('Lien copié')}}catch(e){}};
+</script>
+</body>
+</html>

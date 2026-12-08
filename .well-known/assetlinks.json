@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.netlify.leks_academy",
+    "sha256_cert_fingerprints": ["16:C4:72:0F:46:1D:A8:38:CD:6E:CC:92:D6:54:B5:E6:FD:DB:AC:5F:5A:B8:90:FC:0B:22:BA:9D:86:83:A4:BA"]
+  }
+}]
