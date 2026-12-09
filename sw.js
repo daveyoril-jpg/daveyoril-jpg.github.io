@@ -1,4 +1,4 @@
-const CACHE='leksacademy-v29';
+const CACHE='leksacademy-v30';
 const CORE=['./','index.html','manifest.webmanifest','notifs.json','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 const KEEP=[CACHE,'leks-state'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
@@ -32,3 +32,7 @@ async function daily(){
 }
 self.addEventListener('periodicsync',e=>{if(e.tag==='leks-daily')e.waitUntil(daily())});
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{for(const c of l){if('focus' in c)return c.focus()}return clients.openWindow('./')}))});
+/* notifications envoyées par le serveur leks-push (barre d'état, application fermée) */
+self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(x){d={body:e.data&&e.data.text()}}
+  e.waitUntil(self.registration.showNotification(d.title||"Leks'Academy",{body:d.body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:d.tag||'leks-push',renotify:true,data:{url:'./'}}))});
+self.addEventListener('pushsubscriptionchange',e=>{let st={};e.waitUntil(caches.open('leks-state').then(c=>c.match('state.json')).then(r=>r?r.json():{}).then(x=>{st=x||{}}).catch(()=>{}).then(()=>fetch('https://leks-push.netlify.app/api/key').then(r=>r.json()).then(j=>{const s=atob((j.key+'='.repeat((4-j.key.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return self.registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(s,c=>c.charCodeAt(0))})}).then(s=>fetch('https://leks-push.netlify.app/api/sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:s.toJSON(),tz:st.tz||0,last:st.last||''})})).catch(()=>{})))});

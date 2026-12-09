@@ -2819,14 +2819,11 @@ const isTWA=()=>{try{return localStorage.getItem('lk.twa')==='1'}catch(e){return
 const daysSince=d=>d?Math.round((new Date(today()+'T12:00')-new Date(d+'T12:00'))/864e5):999;
 function rapFor(n){const k=n<=1?'j1':n<=3?'j3':n<=7?'j7':'j30',L=RAP[k];return L[(new Date().getDate()+n)%L.length]}
 let NQ=[],nTimer=null;
-function notifStart(){
-  const td=today(),q=[];
-  if(S.last&&S.last!==td){const n=daysSince(S.last);if(n>=2&&S.nRap!==td){q.push(['rap',...rapFor(n)]);S.nRap=td}}
-  if(S.nCit!==td){const c=citeDay();q.push(['cit','Citation du jour ⚖️','« '+c[0]+' » — '+c[1]]);S.nCit=td}
-  if(S.word!==td&&S.nMot!==td){const w=wordDay();q.push(['mot','Mot du jour : '+w[1]+' 📖',w[2]]);S.nMot=td}
-  if(q.length){save();NQ=q;notifNext()}
-  notifSync();
-}
+function notifStart(){notifSync();autoAsk()}
+/* demande d'autorisation automatique (navigateur) au premier toucher de la journée */
+function autoAsk(){if(isTWA()||!('Notification' in window)||!('serviceWorker' in navigator)||Notification.permission!=='default'||S.askDay===today())return;
+  const h=()=>{removeEventListener('pointerdown',h,true);S.askDay=today();save();if(!S.notif)ntfToggle()};
+  addEventListener('pointerdown',h,true)}
 function notifNext(){const el=$('notif');clearTimeout(nTimer);const n=NQ.shift();if(!n){el.classList.remove('on');return}
   el.dataset.k=n[0];
   el.innerHTML=`<img src="icons/icon-192.png" alt=""><div><div class="nt"><span>Leks'Academy</span><span>maintenant</span></div><b>${esc(n[1])}</b><p>${esc(n[2])}</p></div><button aria-label="Fermer">×</button>`;
@@ -2840,10 +2837,20 @@ $('notif').addEventListener('click',e=>{const el=$('notif');const k=el.dataset.k
 async function shareCite(){const c=citeDay(),t=`« ${c[0]} »\n${c[1]}\n\nCitation du jour sur Leks'Academy`;
   try{if(navigator.share){await navigator.share({title:'Citation du jour',text:t,url:APP_URL});return}await navigator.clipboard.writeText(t+' '+APP_URL);toast('Citation copiée')}catch(x){}}
 /* état transmis au service worker pour les notifications en arrière-plan */
-function notifSync(){if(!S.notif||!('caches' in window))return;
-  caches.open('leks-state').then(c=>c.put('state.json',new Response(JSON.stringify({last:S.last||'',seen:today()}),{headers:{'Content-Type':'application/json'}}))).catch(()=>{})}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const PUSH='https://leks-push.netlify.app/api/';
+const b64u=k=>{const s=atob((k+'='.repeat((4-k.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(s,c=>c.charCodeAt(0))};
+/* notifications « push » : envoyées par le serveur, elles arrivent dans la barre d'état même application fermée */
+async function pushSub(){if(isTWA()||!S.notif||!('PushManager' in window)||!('serviceWorker' in navigator)||Notification.permission!=='granted')return null;
+  try{const r=await navigator.serviceWorker.ready;let s=await r.pushManager.getSubscription();
+    if(!s){const k=(await (await fetch(PUSH+'key')).json()).key;s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k)})}
+    await fetch(PUSH+'sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:s.toJSON(),tz:-new Date().getTimezoneOffset(),last:S.last||today()})});return s}catch(e){return null}}
+async function pushOff(){try{const r=await navigator.serviceWorker.ready,s=await r.pushManager.getSubscription();if(!s)return;
+  fetch(PUSH+'sub',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:s.endpoint})}).catch(()=>{});await s.unsubscribe()}catch(e){}}
+function notifSync(){if(S.notif)pushSub();if(!S.notif||!('caches' in window))return;
+  caches.open('leks-state').then(c=>c.put('state.json',new Response(JSON.stringify({last:S.last||'',seen:today(),tz:-new Date().getTimezoneOffset()}),{headers:{'Content-Type':'application/json'}}))).catch(()=>{})}
 async function ntfToggle(){
-  if(S.notif){S.notif=false;save();renderCab();try{const r=await navigator.serviceWorker.ready;if(r.periodicSync)await r.periodicSync.unregister('leks-daily')}catch(e){}toast('Notifications désactivées');return}
+  if(S.notif){S.notif=false;save();renderCab();pushOff();try{const r=await navigator.serviceWorker.ready;if(r.periodicSync)await r.periodicSync.unregister('leks-daily')}catch(e){}toast('Notifications désactivées');return}
   if(!('Notification' in window)){toast('Ce navigateur ne permet pas les notifications');return}
   let p=Notification.permission;if(p!=='granted')try{p=await Notification.requestPermission()}catch(e){}
   if(p!=='granted'){toast('Notifications refusées : autorisez-les dans les réglages du navigateur');return}
@@ -2861,13 +2868,14 @@ function ntfRender(){const h=$('ntfHint'),b=$('ntfBtns');if(!h||!b)return;
     h.textContent=(on?'✅ Autorisées sur ce téléphone. ':'⚠️ Pas encore autorisées sur ce téléphone. ')+'Chaque jour : citation juridique vers 9 h, mot du jour vers 13 h et petit rappel le soir si vous n’êtes pas venu. Sur Tecno, Infinix, Itel, Xiaomi ou Samsung, touchez aussi « Batterie » et laissez l’application fonctionner en arrière-plan.';
     b.innerHTML=`<button class="btn" data-na="on">${on?'Envoyer une notification test':'Activer les notifications'}</button><button class="btn line" data-na="reglages">Réglages</button><button class="btn line" data-na="batterie">Batterie</button>`;return}
   const sup='Notification' in window&&'serviceWorker' in navigator;
-  if(isAndroid){h.textContent='Pour recevoir les notifications dans la barre d’état chaque jour, même application fermée, installez l’application Android Leks’Academy (version 1.4 ou plus récente).';
-    b.innerHTML=`<a class="btn" href="android.html">Télécharger l’application Android</a>${sup?`<button class="btn line" data-na="${S.notif?'web-test':'web-on'}">${S.notif?'Tester':'Activer dans le navigateur'}</button>`:''}`;return}
+  if(isAndroid){h.textContent=S.notif?'✅ Activées : citation juridique vers 9 h, mot du jour vers 13 h et petit rappel vers 19 h, dans la barre d’état, même navigateur fermé.':'Recevez chaque jour dans la barre d’état, même navigateur fermé : citation juridique (9 h), mot du jour (13 h) et petit rappel (19 h). Vous pouvez aussi installer l’application Android.';
+    b.innerHTML=`<a class="btn" href="android.html">Télécharger l’application Android</a>${sup?`<button class="btn line" data-na="${S.notif?'web-test':'web-on'}">${S.notif?'Tester':'Activer dans le navigateur'}</button>`:''}${S.notif?'<button class="btn line" data-na="web-off">Désactiver</button>':''}`;return}
   if(isIOS&&!sup){h.textContent='Sur iPhone : ouvrez Leks’Academy depuis l’icône de l’écran d’accueil (Safari › Partager › « Sur l’écran d’accueil »), puis revenez ici pour activer les notifications. Les rappels s’affichent aussi en haut de l’écran à chaque ouverture.';b.innerHTML='';return}
   if(!sup){h.textContent='Ce navigateur ne permet pas les notifications : les rappels s’affichent en haut de l’écran à l’ouverture.';b.innerHTML='';return}
-  h.textContent=S.notif?'✅ Activées. Sur ordinateur et iPhone, la fréquence des notifications en arrière-plan dépend du navigateur ; les rappels s’affichent aussi à chaque ouverture.':'Citation juridique, mot du jour et petits rappels pour ne pas perdre votre série.';
+  h.textContent=S.notif?'✅ Activées. Citation juridique vers 9 h, mot du jour vers 13 h et petit rappel vers 19 h, même navigateur fermé.':'Citation juridique, mot du jour et petits rappels pour ne pas perdre votre série.';
   b.innerHTML=S.notif?'<button class="btn" data-na="web-test">Envoyer une notification test</button><button class="btn line" data-na="web-off">Désactiver</button>':'<button class="btn" data-na="web-on">Activer les notifications</button>'}
-async function ntfTest(){try{const r=await navigator.serviceWorker.ready,c=citeDay();await r.showNotification('Mbolo ! Ça marche ✅',{body:'« '+c[0]+' » — '+c[1],icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'leks-test'});toast('Notification envoyée')}catch(e){toast('Notification impossible : vérifiez l’autorisation du navigateur')}}
+async function ntfTest(){const s=await pushSub();if(s)try{const j=await (await fetch(PUSH+'test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:s.toJSON()})})).json();if(j.ok){toast('Notification envoyée par le serveur : fermez l’application, elle arrive quand même');return}}catch(e){}
+  try{const r=await navigator.serviceWorker.ready,c=citeDay();await r.showNotification('Mbolo ! Ça marche ✅',{body:'« '+c[0]+' » — '+c[1],icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'leks-test'});toast('Notification envoyée')}catch(e){toast('Notification impossible : vérifiez l’autorisation du navigateur')}}
 $('ntfBtns').addEventListener('click',e=>{const x=e.target.closest('[data-na]');if(!x)return;const a=x.dataset.na;
   if(a==='web-on'||a==='web-off'){if((a==='web-on')!==!!S.notif)ntfToggle();return}
   if(a==='web-test')return ntfTest();
@@ -3867,7 +3875,7 @@ function finish(){
   if(G.mode==='tome'&&(S.best[G.k]==null||p>S.best[G.k]))S.best[G.k]=p;
   if(G.mode==='blitz'&&(S.best.eclair==null||p>S.best.eclair))S.best.eclair=p;
   if(G.mode==='daily')S.daily=today();
-  const td=today();if(S.last!==td){S.streak=S.last===yesterday()?S.streak+1:1;S.last=td}
+  const td=today();if(S.last!==td){S.streak=S.last===yesterday()?S.streak+1:1;S.last=td;notifSync()}
   const won=[],give=id=>{if(!S.seals[id]){S.seals[id]=1;won.push(id)}};
   give('premiere');if(G.mode==='tome'&&p===1)give('parfait');if(G.maxCombo>=5)give('combo5');if(G.mode==='blitz'&&p>=.7)give('eclair');
   if(Object.keys(T).every(k=>S.opened[k]))give('six');if(S.streak>=3)give('serie3');if(S.fixed>=5)give('repentir');if(Q.every(q=>S.ok[q.id]))give('juris');
