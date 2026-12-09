@@ -1,4 +1,4 @@
-const CACHE='leksacademy-v40';
+const CACHE='leksacademy-v41';
 const CORE=['./','index.html','manifest.webmanifest','notifs.json','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 const KEEP=[CACHE,'leks-state'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
