@@ -528,6 +528,7 @@ html[data-th=clair] .rfi{--ivory:#fffdf8}
 #rdPrt{display:none}
 @media print{body.prtred>*:not(#rdPrt){display:none!important}body.prtred #rdPrt{display:block;page:lettre;white-space:pre-wrap;font:12pt/1.5 'Times New Roman',serif;color:#000;background:#fff}@page lettre{size:A4 portrait;margin:20mm}}
 .head .saln{display:block;font-size:.8em;opacity:.75;margin-bottom:4px;font-style:italic}.head .prov{display:block;font-family:var(--serif);font-style:italic}.head .prov b{display:block;font-style:normal;font-weight:600;font-size:.8em;opacity:.75;margin-top:2px}
+.syqr{background:#fff;border-radius:16px;padding:10px;margin:16px auto 6px;width:max-content;max-width:100%}.syqr svg{display:block;width:min(232px,70vw);height:auto}.sycode{text-align:center;font-family:var(--serif);font-size:28px;letter-spacing:.18em;color:var(--gold);margin:8px 0}.systa{text-align:center;color:var(--gold);min-height:1.4em;margin:14px 0 0}#syVid{width:100%;max-height:50vh;border-radius:14px;margin-top:12px;background:#000;object-fit:cover}
 </style>
 <script src="compteur.js" defer></script>
 </head>
@@ -636,6 +637,8 @@ html[data-th=clair] .rfi{--ivory:#fffdf8}
    <div class="set"><span>Sons : sceau, page, carillon</span><button class="tog" id="snd" aria-pressed="true" aria-label="Activer les sons"></button></div>
    <div class="set" style="display:block"><span>Style des sons</span><div class="thm" id="spk"></div><small style="opacity:.75">Touchez un style pour l'écouter.</small></div>
    <div class="set"><span>Effacer toute la progression</span><button class="btn line" id="reset" style="width:auto;min-height:44px;padding:8px 16px">Remettre à zéro</button></div>
+   <h3 class="sec">Continuer sur un autre appareil</h3><p>Vous changez de téléphone ou utilisez aussi une tablette ? Transférez votre progression (XP, articles maîtrisés, série, sceaux, révisions, modèles de rédaction) en scannant un QR code.</p>
+   <div class="set" style="display:block"><button class="btn" id="sySend">Envoyer ma progression (afficher le QR code)</button><button class="btn line" id="syRecv" style="margin-top:10px">Recevoir une progression (scanner ou saisir le code)</button></div>
    <div class="colo"><small>Conçu et signé par</small><span class="sig"><b>Leks'Fisca</b><svg class="flour" viewBox="0 0 160 14" aria-hidden="true"><path d="M2 9C30 2 52 13 80 7S130 1 158 8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="80" cy="7" r="1.8" fill="currentColor"/></svg></span></div>
   </section>
  </main>
@@ -653,6 +656,7 @@ html[data-th=clair] .rfi{--ivory:#fffdf8}
 <div class="back" id="back"></div>
 <div class="notif" id="notif" role="status" aria-live="polite"></div>
 <div class="room" id="room" role="dialog" aria-modal="true" aria-label="Salle en ligne"></div>
+<div class="room" id="sync" role="dialog" aria-modal="true" aria-label="Continuer sur un autre appareil"></div>
 <div class="sheet dsh" id="dsheet" role="dialog" aria-modal="true" aria-label="Défi entre amis"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="tName">
  <div class="grab"></div>
@@ -3007,6 +3011,151 @@ $('room').addEventListener('click',e=>{const t=e.target;
 });
 $('room').addEventListener('change',e=>{if(RM&&RM.host&&['rmSrc','rmNq','rmDur'].includes(e.target.id)){RM.cfg={src:$('rmSrc').value,nq:+$('rmNq').value,dur:+$('rmDur').value}}});
 $('room').addEventListener('submit',e=>{e.preventDefault();const i=$('rmM');const m=rmClean(i.value,300);if(!m||!RM)return;i.value='';rmSend({t:'chat',m})});
+/* Générateur de QR code (mode octet, correction M, versions 1 à 10) */
+function qrMake(text){
+  const data=Array.from(new TextEncoder().encode(text));
+  const ECL=[0,10,16,26,18,24,16,18,22,22,26],NB=[0,1,1,1,2,2,4,4,4,5,5];
+  const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r};
+  let ver=1;for(;ver<=10;ver++){const cap=(Math.floor(raw(ver)/8)-NB[ver]*ECL[ver])*8;if(4+(ver<10?8:16)+8*data.length<=cap)break}
+  if(ver>10)throw new Error('trop long');
+  const size=ver*4+17,M=[],F=[];for(let i=0;i<size;i++){M.push(new Array(size).fill(false));F.push(new Array(size).fill(false))}
+  const setF=(x,y,d)=>{M[y][x]=d;F[y][x]=true};
+  for(let i=0;i<size;i++){setF(6,i,i%2==0);setF(i,6,i%2==0)}
+  const finder=(x,y)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy)),xx=x+dx,yy=y+dy;if(xx>=0&&xx<size&&yy>=0&&yy<size)setF(xx,yy,d!=2&&d!=4)}};
+  finder(3,3);finder(size-4,3);finder(3,size-4);
+  let al=[];if(ver>1){const n=Math.floor(ver/7)+2,step=Math.ceil((ver*4+4)/(n*2-2))*2;al=[6];for(let p=ver*4+10;al.length<n;p-=step)al.splice(1,0,p)}
+  const na=al.length;for(let i=0;i<na;i++)for(let j=0;j<na;j++){if((i==0&&j==0)||(i==0&&j==na-1)||(i==na-1&&j==0))continue;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)setF(al[i]+dx,al[j]+dy,Math.max(Math.abs(dx),Math.abs(dy))!=1)}
+  const fmt=mask=>{const d=(0<<3)|mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=((d<<10)|r)^0x5412,g=i=>((b>>>i)&1)!=0;
+    for(let i=0;i<=5;i++)setF(8,i,g(i));setF(8,7,g(6));setF(8,8,g(7));setF(7,8,g(8));for(let i=9;i<15;i++)setF(14-i,8,g(i));
+    for(let i=0;i<8;i++)setF(size-1-i,8,g(i));for(let i=8;i<15;i++)setF(8,size-15+i,g(i));setF(8,size-8,true)};
+  fmt(0);
+  if(ver>=7){let r=ver;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=(ver<<12)|r;for(let i=0;i<18;i++){const bit=((b>>>i)&1)!=0,a=size-11+i%3,c=Math.floor(i/3);setF(a,c,bit);setF(c,a,bit)}}
+  // données
+  const bits=[];const put=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push((v>>>i)&1)};
+  put(4,4);put(data.length,ver<10?8:16);data.forEach(b=>put(b,8));
+  const dcw=Math.floor(raw(ver)/8)-NB[ver]*ECL[ver];
+  put(0,Math.min(4,dcw*8-bits.length));put(0,(8-bits.length%8)%8);
+  for(let p=0xEC;bits.length<dcw*8;p^=0xEC^0x11)put(p,8);
+  const cw=[];for(let i=0;i<bits.length;i+=8){let v=0;for(let j=0;j<8;j++)v=(v<<1)|bits[i+j];cw.push(v)}
+  const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z};
+  const deg=ECL[ver],div=new Array(deg).fill(0);div[deg-1]=1;let root=1;for(let i=0;i<deg;i++){for(let j=0;j<deg;j++){div[j]=mul(div[j],root);if(j+1<deg)div[j]^=div[j+1]}root=mul(root,2)}
+  const rem=d=>{const r=new Array(deg).fill(0);for(const b of d){const f=b^r.shift();r.push(0);for(let i=0;i<deg;i++)r[i]^=mul(div[i],f)}return r};
+  const nb=NB[ver],rc=Math.floor(raw(ver)/8),nsb=nb-rc%nb,sbl=Math.floor(rc/nb),blocks=[];
+  for(let i=0,k=0;i<nb;i++){const dat=cw.slice(k,k+sbl-deg+(i<nsb?0:1));k+=dat.length;const e=rem(dat);if(i<nsb)dat.push(0);blocks.push(dat.concat(e))}
+  const all=[];for(let i=0;i<blocks[0].length;i++)for(let j=0;j<blocks.length;j++)if(i!=sbl-deg||j>=nsb)all.push(blocks[j][i]);
+  let i=0;for(let right=size-1;right>=1;right-=2){if(right==6)right=5;for(let v=0;v<size;v++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)==0,y=up?size-1-v:v;if(!F[y][x]&&i<all.length*8){M[y][x]=((all[i>>>3]>>>(7-(i&7)))&1)!=0;i++}}}
+  const MK=[(x,y)=>(x+y)%2==0,(x,y)=>y%2==0,(x,y)=>x%3==0,(x,y)=>(x+y)%3==0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2==0,(x,y)=>x*y%2+x*y%3==0,(x,y)=>(x*y%2+x*y%3)%2==0,(x,y)=>((x+y)%2+x*y%3)%2==0];
+  const apply=m=>{for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(!F[y][x]&&MK[m](x,y))M[y][x]=!M[y][x]};
+  const pen=()=>{let p=0,dark=0;for(let y=0;y<size;y++){for(const row of [0,1]){let run=1;for(let x=1;x<size;x++){const a=row?M[x][y]:M[y][x],b=row?M[x-1][y]:M[y][x-1];if(a==b){run++;if(run==5)p+=3;else if(run>5)p++}else run=1}}}
+    for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++){const c=M[y][x];if(c==M[y][x+1]&&c==M[y+1][x]&&c==M[y+1][x+1])p+=3}
+    for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(M[y][x])dark++;p+=Math.floor(Math.abs(dark*20-size*size*10)/(size*size))*10;return p};
+  let best=0,bp=1e9;for(let m=0;m<8;m++){apply(m);fmt(m);const p=pen();if(p<bp){bp=p;best=m}apply(m)}
+  apply(best);fmt(best);return M}
+function qrSvg(text,px){const M=qrMake(text),n=M.length,q=4;let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(M[y][x])d+=`M${x+q} ${y+q}h1v1h-1z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n+2*q} ${n+2*q}" width="${px}" height="${px}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}
+/* Continuer sur un autre appareil : QR code + relais chiffré de bout en bout */
+let SY=null;
+const syFmt=c=>c.slice(0,5)+'-'+c.slice(5);
+async function syKeys(code){
+  const h=new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode('leksacademy-sync:'+code)));
+  const topic='leksacademy/s1/'+[...h.slice(0,12)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const base=await crypto.subtle.importKey('raw',te.encode(code),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:te.encode('leksacademy-sync-v1'),iterations:120000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  return {topic,key}}
+async function syZip(u8,dir){if(typeof CompressionStream==='undefined')return null;const s=new Blob([u8]).stream().pipeThrough(dir?new CompressionStream('gzip'):new DecompressionStream('gzip'));return new Uint8Array(await new Response(s).arrayBuffer())}
+async function sySend(o){const s=SY;if(!s||!s.mq)return false;o.f=s.id;
+  let pt=te.encode(JSON.stringify(o)),z=0;if(pt.length>2000){const c=await syZip(pt,1).catch(()=>null);if(c){pt=c;z=1}}
+  const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},s.key,pt));
+  const b=new Uint8Array(13+ct.length);b[0]=z;b.set(iv,1);b.set(ct,13);return s.mq.pub(s.topic,b)}
+async function syDecode(b){try{let pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(1,13)},SY.key,b.subarray(13)));if(b[0]===1)pt=await syZip(pt,0);return JSON.parse(td.decode(pt))}catch(e){return null}}
+function syData(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k===KEY||k.startsWith('leks-red-'))o[k]=localStorage.getItem(k)}return o}
+function syConnect(){const s=SY;if(!s)return;const url=BROKERS[s.bi%BROKERS.length];
+  s.mq=mqConnect(url,'lky'+s.id+Math.random().toString(36).slice(2,6),async(t,b)=>{if(SY!==s)return;const o=await syDecode(b);if(o&&o.f!==s.id)syRecv(o)},st=>{
+    if(SY!==s)return;
+    if(st==='up'){s.fails=0;syStatus(s.role==='send'?'En attente de l\'autre appareil…':'Connexion établie. Recherche de l\'autre appareil…');if(s.role==='recv')syWant()}
+    else{s.fails=(s.fails||0)+1;if(st==='fail')s.bi++;if(s.fails>6){syStatus('Impossible de joindre le relais. Vérifiez la connexion Internet.');return}
+      syStatus('Reconnexion…');setTimeout(()=>{if(SY===s)syConnect()},Math.min(8000,1000*s.fails))}});
+  s.mq.sub(s.topic)}
+function syWant(){const s=SY;if(!s||s.got)return;sySend({t:'want'});clearTimeout(s.tw);s.tw=setTimeout(syWant,3000)}
+function syStatus(m){const e=$('sySt');if(e)e.textContent=m}
+async function syRecv(o){const s=SY;
+  if(s.role==='send'){
+    if(o.t==='want'){syStatus('Appareil trouvé. Envoi de la progression…');await sySend({t:'data',d:syData()})}
+    else if(o.t==='ok'){s.done=true;syStatus('');$('syBody').innerHTML=`<h2>Progression transférée ✓</h2><p class="lead">L'autre appareil a bien reçu votre progression. Vous pouvez continuer là-bas.</p><button class="btn" id="syX2">Fermer</button>`;try{snd('seal')}catch(_){}}
+    else if(o.t==='no'){syStatus('L\'autre appareil a refusé le transfert.')}
+    return}
+  if(o.t==='data'&&!s.got&&o.d&&typeof o.d==='object'){s.got=o.d;clearTimeout(s.tw);
+    let r={};try{r=JSON.parse(o.d[KEY]||'{}')}catch(_){}
+    const nOk=Object.keys(r.ok||{}).length,nRed=Object.keys(o.d).filter(k=>k.startsWith('leks-red-')).length;
+    syStatus('');
+    $('syBody').innerHTML=`<h2>Progression reçue</h2><p class="lead">Sur l'autre appareil : <b>${nf(r.xp||0)} XP</b>, ${nf(nOk)} articles maîtrisés, série de ${r.streak||0} jour${(r.streak||0)>1?'s':''}${nRed?`, ${nRed} modèle${nRed>1?'s':''} de rédaction`:''}.</p>
+     <p class="lead">Sur cet appareil : <b>${nf(S.xp||0)} XP</b>, ${nf(Object.keys(S.ok||{}).length)} articles maîtrisés.</p>
+     <button class="btn" id="syMerge">Fusionner (garder le meilleur des deux)</button>
+     <button class="btn line" id="syRepl" style="margin-top:10px">Remplacer la progression de cet appareil</button>
+     <button class="btn line" id="syNo" style="margin-top:10px">Annuler</button>`}}
+function syMergeObj(a,b){const o=Object.assign({},a);for(const[k,v]of Object.entries(b||{})){const w=o[k];
+  if(w===undefined||w===null||w===''){o[k]=v;continue}
+  if(typeof v==='number'&&typeof w==='number')o[k]=Math.max(v,w);
+  else if(v&&typeof v==='object'&&!Array.isArray(v)&&w&&typeof w==='object'&&!Array.isArray(w))o[k]=syMergeObj(w,v);
+  else if(typeof v==='boolean'&&typeof w==='boolean')o[k]=w||v}
+  return o}
+async function syApply(mode){const s=SY;if(!s||!s.got)return;const d=s.got;
+  try{
+    if(mode==='repl'){for(const k of Object.keys(syData()))localStorage.removeItem(k);for(const[k,v]of Object.entries(d))if(k===KEY||k.startsWith('leks-red-'))localStorage.setItem(k,String(v))}
+    else{let r={};try{r=JSON.parse(d[KEY]||'{}')}catch(_){}
+      const m=syMergeObj(S,r);if(m.ok&&m.miss)for(const k of Object.keys(m.ok))delete m.miss[k];
+      localStorage.setItem(KEY,JSON.stringify(m));
+      for(const[k,v]of Object.entries(d))if(k.startsWith('leks-red-')&&!localStorage.getItem(k))localStorage.setItem(k,String(v))}
+  }catch(e){toast('Enregistrement impossible sur cet appareil');return}
+  await sySend({t:'ok'});s.done=true;
+  $('syBody').innerHTML=`<h2>C'est fait ✓</h2><p class="lead">Votre progression est maintenant sur cet appareil. L'application va se recharger.</p>`;
+  setTimeout(()=>{closeSync();location.reload()},1800)}
+function openSync(role,code){
+  closeSync();if(!crypto.subtle){toast('Fonction indisponible sur ce navigateur');return}
+  const id=Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>x.toString(16).padStart(2,'0')).join('');
+  SY={role,id,bi:0};
+  let body;
+  if(role==='send'){code=Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>RALPHA[x%RALPHA.length]).join('');
+    const link=APP_URL+'#sync='+code;
+    body=`<h2>Envoyer ma progression</h2><p class="lead">Sur l'autre appareil, ouvrez Leks'Academy, puis Cabinet, « Recevoir une progression », et scannez ce QR code. Vous pouvez aussi saisir le code.</p>
+     <div class="syqr">${qrSvg(link,232)}</div><p class="sycode" aria-label="Code">${syFmt(code)}</p>
+     <p class="dnote">Gardez cet écran ouvert pendant le transfert. Le code expire dans 10 minutes.</p>`}
+  else body=`<h2>Recevoir une progression</h2><p class="lead">Sur l'appareil qui contient votre progression, ouvrez Cabinet, puis « Envoyer ma progression ». Scannez le QR code affiché ou saisissez le code.</p>
+     ${'BarcodeDetector' in window?`<button class="btn" id="syScan">Scanner le QR code</button><video id="syVid" playsinline muted hidden></video>`:''}
+     <div class="dfield"><label for="syC">Code à 10 caractères</label><input id="syC" maxlength="11" autocapitalize="characters" autocomplete="off" placeholder="Ex. K7M2Q-XPRST" style="text-transform:uppercase;letter-spacing:.18em" value="${code?esc(syFmt(code)):''}"></div>
+     <button class="btn line" id="syGo">Recevoir avec ce code</button>
+     ${'BarcodeDetector' in window?'':'<p class="dnote">Astuce : vous pouvez aussi scanner le QR code avec l\'appareil photo du téléphone ; le lien ouvre Leks\'Academy.</p>'}`;
+  $('sync').innerHTML=`<div class="rmh"><button class="cback" id="syX">‹ Fermer</button><b>Continuer sur un autre appareil</b><span></span></div>
+   <div class="rmbody"><div id="syBody">${body}</div><p class="systa" id="sySt" aria-live="polite"></p>
+   <p class="dnote">La progression est chiffrée de bout en bout avec le code ; elle transite par un relais public sans y être conservée. Il faut une connexion Internet sur les deux appareils.</p></div>`;
+  $('sync').classList.add('on');document.body.classList.add('rmopen');snd('page');
+  if(role==='send'){syStart(code);SY.exp=setTimeout(()=>{if(SY&&!SY.done){syStatus('Code expiré. Fermez et recommencez.');if(SY.mq)SY.mq.close()}},600000)}
+  else if(code)syStart(code)}
+async function syStart(code){const s=SY;if(!s)return;code=String(code).toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==10||[...code].some(c=>!RALPHA.includes(c))){toast('Code invalide : 10 caractères');return}
+  if(s.mq){return}syStop();syStatus('Préparation du canal chiffré…');
+  const k=await syKeys(code);if(SY!==s)return;s.key=k.key;s.topic=k.topic;s.code=code;syConnect()}
+function syStop(){const s=SY;if(s&&s.stream){s.stream.getTracks().forEach(t=>t.stop());s.stream=null;const v=$('syVid');if(v)v.hidden=true}}
+async function syScan(){const s=SY;if(!s)return;
+  try{const det=new BarcodeDetector({formats:['qr_code']});const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    s.stream=st;const v=$('syVid');v.srcObject=st;v.hidden=false;await v.play();syStatus('Visez le QR code de l\'autre appareil…');
+    const tick=async()=>{if(SY!==s||!s.stream)return;try{const r=await det.detect(v);for(const c of r){const m=String(c.rawValue).match(/#sync=([A-Za-z0-9]{10})/);if(m){syStop();$('syC').value=syFmt(m[1].toUpperCase());syStart(m[1]);return}}}catch(_){}setTimeout(tick,250)};tick()}
+  catch(e){syStatus('Caméra indisponible : saisissez le code.')}}
+function closeSync(){const s=SY;if(s){clearTimeout(s.tw);clearTimeout(s.exp);syStop();if(s.mq)s.mq.close();SY=null}
+  const e=$('sync');if(e){e.classList.remove('on');e.innerHTML=''}if(!RM)document.body.classList.remove('rmopen');
+  if(location.hash.startsWith('#sync='))history.replaceState(null,'',location.pathname+location.search)}
+$('sync').addEventListener('click',e=>{const id=e.target.id;
+  if(id==='syX'||id==='syX2')closeSync();
+  else if(id==='syScan')syScan();
+  else if(id==='syGo')syStart($('syC').value);
+  else if(id==='syMerge')syApply('merge');
+  else if(id==='syRepl'){if(confirm('Remplacer toute la progression de cet appareil par celle reçue ?'))syApply('repl')}
+  else if(id==='syNo'){sySend({t:'no'});closeSync()}});
+$('sync').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='syC')syStart(e.target.value)});
+$('sySend').addEventListener('click',()=>openSync('send'));
+$('syRecv').addEventListener('click',()=>openSync('recv'));
+function syncInvite(){const m=location.hash.match(/^#sync=([A-Za-z0-9]{10})/);if(m)openSync('recv',m[1].toUpperCase())}
+addEventListener('hashchange',()=>{if(!SY)syncInvite()});
 function roomInvite(){const m=location.hash.match(/^#salle=([A-Za-z0-9]{6})/);if(m)openRoom(m[1].toUpperCase())}
 addEventListener('hashchange',()=>{if(!RM)roomInvite()});
 /* notifications : bandeau en haut de l'écran, notifications système (PWA) */
@@ -4253,7 +4402,7 @@ document.addEventListener('keydown',e=>{
 function renderAll(){renderTop();renderShelf();renderCab();hailRender();salRender()}
 window.claude?.hot?.snapshot?.(()=>S);
 if('serviceWorker' in navigator&&!inFrame&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-renderAll();bareme();lex();jur();duelInvite();roomInvite();
+renderAll();bareme();lex();jur();duelInvite();roomInvite();syncInvite();
 {const inApp=document.referrer.startsWith('android-app://')||sessionStorage.twa;if(inApp)sessionStorage.twa=1;if(/Android/i.test(navigator.userAgent)&&!inApp)document.getElementById('apk').hidden=false}
 }
 </script>
