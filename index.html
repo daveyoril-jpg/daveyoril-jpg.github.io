@@ -612,7 +612,6 @@ html[data-th=clair] .rfi{--ivory:#fffdf8}
    <div id="inst"></div>
    <h3 class="sec">Réglages</h3>
    <div class="set" style="display:block"><span>Couleur de l'application</span><div class="thm" id="thm"><button data-t="auto"><i style="--sw:linear-gradient(90deg,#efe7d6 50%,#24090f 50%)"></i>Auto</button><button data-t="bordeaux"><i style="--sw:#5a1424"></i>Bordeaux</button><button data-t="bleu"><i style="--sw:#18305c"></i>Bleu</button><button data-t="rose"><i style="--sw:#c2557f"></i>Rose</button><button data-t="violet"><i style="--sw:#5b2a86"></i>Violet</button><button data-t="emeraude"><i style="--sw:#0f5a48"></i>Émeraude</button><button data-t="lavande"><i style="--sw:#b9a3e3"></i>Lavande</button><button data-t="noir"><i style="--sw:#111"></i>Noir</button><button data-t="clair"><i style="--sw:#f6efe0"></i>Clair</button></div><small style="opacity:.75">Auto suit le mode clair ou sombre du téléphone.</small></div>
-   <div class="set" style="display:block" id="ntfBox"><span>Notifications sur le téléphone</span><small id="ntfHint" class="nh"></small><div class="nbt" id="ntfBtns"></div></div>
    <div class="set" style="display:block"><span>Motif de fond</span><div class="mot-grid" id="mog"></div><small style="opacity:.75">Personnalisez votre application : le motif s'ajoute à la couleur choisie.</small></div>
    <div class="set"><span>Sons : sceau, page, carillon</span><button class="tog" id="snd" aria-pressed="true" aria-label="Activer les sons"></button></div>
    <div class="set" style="display:block"><span>Style des sons</span><div class="thm" id="spk"></div><small style="opacity:.75">Touchez un style pour l'écouter.</small></div>
@@ -2877,12 +2876,6 @@ function ntfRender(){const h=$('ntfHint'),b=$('ntfBtns');if(!h||!b)return;
   b.innerHTML=S.notif?'<button class="btn" data-na="web-test">Envoyer une notification test</button><button class="btn line" data-na="web-off">Désactiver</button>':'<button class="btn" data-na="web-on">Activer les notifications</button>'}
 async function ntfTest(){const s=await pushSub();if(s)try{const j=await (await fetch(PUSH+'test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:s.toJSON()})})).json();if(j.ok){toast('Notification envoyée par le serveur : fermez l’application, elle arrive quand même');return}}catch(e){}
   try{const r=await navigator.serviceWorker.ready,c=citeDay();await r.showNotification('Mbolo ! Ça marche ✅',{body:'« '+c[0]+' » — '+c[1],icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'leks-test'});toast('Notification envoyée')}catch(e){toast('Notification impossible : vérifiez l’autorisation du navigateur')}}
-$('ntfBtns').addEventListener('click',e=>{const x=e.target.closest('[data-na]');if(!x)return;const a=x.dataset.na;
-  if(a==='web-on'||a==='web-off'){if((a==='web-on')!==!!S.notif)ntfToggle();return}
-  if(a==='web-test')return ntfTest();
-  if(a==='on')localStorage.setItem('lk.ntf','1');
-  apkIntent(a);setTimeout(ntfRender,1500)});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)ntfRender()});
 const MOTIFS=[["aucun", "Aucun"], ["coeurs", "Cœurs"], ["fleurs", "Fleurs"], ["papillons", "Papillons"], ["etoiles", "Étoiles"], ["pois", "Pois"], ["wax", "Wax"], ["losanges", "Pagne"], ["feuilles", "Feuilles"], ["couronnes", "Couronnes"]];
 function spkRender(){$('spk').innerHTML=SPK.map(([k,n])=>`<button data-k="${k}" aria-pressed="${(S.sp||'classique')===k}">${n}</button>`).join('')}
 $('spk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.sp=b.dataset.k;save();spkRender();snd('ok',true);setTimeout(()=>snd('win',true),900)});
