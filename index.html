@@ -211,7 +211,13 @@ nav.tabs{grid-area:nav;display:grid;grid-template-columns:repeat(6,minmax(0,1fr)
 #scAuth .btn{margin-top:16px;width:100%}.scinfo{padding-left:18px;color:var(--tx1,#e2d2bd);font-size:14px;line-height:1.45}.scinfo li{margin:6px 0}
 .scdet{margin-top:12px;border:1px solid #c9a75e33;border-radius:10px;padding:10px 12px}.scdet summary{cursor:pointer;color:var(--gold)}.scdet .btn{margin-top:10px}
 .btn.danger{border-color:#d0493d;color:#ffb4ab}.rmmsgs p .sct{display:block;font-size:10.5px;opacity:.6;margin-top:3px;text-align:right}
-#scBody>.btn,#scBody .rmrow{margin-top:14px}#scBody label.btn{display:grid;place-items:center;cursor:pointer}
+#scBody>.btn,#scBody .rmrow{margin-top:14px}
+.scmod{background:#ffffff0d;border:1px solid #c9a75e33;border-radius:14px;padding:12px;margin-top:10px}.scmh{display:flex;gap:12px;align-items:center}.scmh b{display:block;font-size:16px}.scmh small{color:var(--tx4,#bba792);font-size:12.5px}
+.scflag{display:inline-block;font-style:normal;font-size:11px;border-radius:6px;padding:1px 7px;margin:4px 6px 0 0;background:#c9a75e33;color:var(--gold-hi)}.scflag.ban{background:#a5261c;color:#fff}.scflag.ok{background:#2f6a48;color:#fff}
+.scbio{margin:8px 0 0;font-size:14px;color:var(--tx1,#e2d2bd)}.screps{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.screps li{background:#00000033;border-left:3px solid var(--wax);border-radius:6px;padding:7px 10px;font-size:14px}.screps li.done{opacity:.55;border-color:#4caf6a}.screps small{display:block;color:var(--gold);font-size:11.5px;margin-bottom:2px}
+.scmb{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.scb.warn{border-color:#d0493d;color:#ffb4ab}
+.scstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.scstats span{background:#ffffff0d;border-radius:10px;padding:8px;text-align:center;font-size:11.5px;color:var(--tx4,#bba792)}.scstats b{display:block;font-family:var(--serif);font-size:24px;color:var(--gold-hi)}
+.sctabs[data-main] button{font-size:12px;padding:9px 2px;position:relative}.sctabs[data-main] .bdg{position:absolute;top:-7px;right:-3px;margin:0;font-size:11px;padding:0 6px}#scBody label.btn{display:grid;place-items:center;cursor:pointer}
 .prow{display:grid;grid-template-columns:32px minmax(0,1fr) 40px;gap:8px;align-items:center}
 .prow .n{font-family:var(--serif);font-size:22px;color:var(--gold-hi);text-align:center}
 .prow button{border:1px solid #c9a75e44;background:none;color:var(--tx3,#cdb9a3);border-radius:10px;height:44px;font-size:18px}
@@ -3255,7 +3261,7 @@ const socSave=()=>{try{SOC.tok?localStorage.setItem('lk.soc',SOC.tok):localStora
 async function sapi(act,body){
   let r;try{r=await fetch(SAPI+act,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},SOC.tok?{Authorization:'Bearer '+SOC.tok}:{}),body:JSON.stringify(body||{})})}catch(e){throw new Error('Pas de connexion Internet.')}
   let j={};try{j=await r.json()}catch(e){}
-  if(r.status===401&&SOC.tok&&act!=='login'&&act!=='erase'&&act!=='password'){SOC.tok='';SOC.me=null;socSave();if(SOC.open)socRender()}
+  if((r.status===401||(r.status===403&&/suspendu/.test(j.error||'')))&&SOC.tok&&act!=='login'&&act!=='erase'&&act!=='password'){SOC.tok='';SOC.me=null;socSave();if(SOC.open)socRender()}
   if(!r.ok)throw new Error(j.error||'Erreur du serveur.');
   if(j.me){SOC.me=j.me;socSave()}
   return j}
@@ -3279,8 +3285,8 @@ function socRender(){
   if(!SOC.tok||!SOC.me){el.innerHTML=socHead('Communauté')+socAuthHtml();return}
   if(SOC.chat){socChatHtml();return}
   const t=SOC.tab,tb=(k,n,b)=>`<button data-sct="${k}" class="${t===k?'on':''}">${n}${b?`<i class="bdg">${b}</i>`:''}</button>`;
-  el.innerHTML=socHead('Communauté')+`<div class="sctabs" data-main>${tb('conv','Discussions',SOC.unread)}${tb('ct','Contacts',SOC.req)}${tb('near','À proximité')}${tb('pr','Profil')}</div><div class="rmbody" id="scBody"><p class="rmwait">Chargement…</p></div>`;
-  ({conv:socConv,ct:socContacts,near:socNear,pr:socProfile})[t]();
+  el.innerHTML=socHead('Communauté')+`<div class="sctabs" data-main style="grid-template-columns:repeat(${SOC.me.adm?5:4},1fr)">${tb('conv','Discussions',SOC.unread)}${tb('ct','Contacts',SOC.req)}${tb('near',SOC.me.adm?'Proximité':'À proximité')}${tb('pr','Profil')}${SOC.me.adm?tb('mod','Modération',SOC.modn):''}</div><div class="rmbody" id="scBody"><p class="rmwait">Chargement…</p></div>`;
+  if(t==='mod'&&!SOC.me.adm)SOC.tab='conv';({conv:socConv,ct:socContacts,near:socNear,pr:socProfile,mod:socMod})[SOC.tab]();
 }
 
 function socAuthHtml(){return `<div class="rmbody"><h2>La communauté Leks'Academy</h2>
@@ -3300,7 +3306,7 @@ function socAuthHtml(){return `<div class="rmbody"><h2>La communauté Leks'Acade
 /* ---------- discussions ---------- */
 async function socRefresh(){if(!SOC.tok)return;try{const j=await sapi('poll');SOC.conv=j.conv;SOC.req=j.req;SOC.unread=j.unread;socBadge();
   if(SOC.open&&!SOC.chat){socTabs();if(SOC.tab==='conv')socConvList()}}catch(e){}}
-function socTabs(){const tabs=$('soc').querySelector('.sctabs[data-main]');if(!tabs)return;tabs.querySelector('[data-sct="conv"]').innerHTML='Discussions'+(SOC.unread?`<i class="bdg">${SOC.unread}</i>`:'');tabs.querySelector('[data-sct="ct"]').innerHTML='Contacts'+(SOC.req?`<i class="bdg">${SOC.req}</i>`:'')}
+function socTabs(){const tabs=$('soc').querySelector('.sctabs[data-main]');if(!tabs)return;tabs.querySelector('[data-sct="conv"]').innerHTML='Discussions'+(SOC.unread?`<i class="bdg">${SOC.unread}</i>`:'');tabs.querySelector('[data-sct="ct"]').innerHTML='Contacts'+(SOC.req?`<i class="bdg">${SOC.req}</i>`:'');const md=tabs.querySelector('[data-sct="mod"]');if(md)md.innerHTML='Modération'+(SOC.modn?`<i class="bdg">${SOC.modn}</i>`:'')}
 function socConv(){socConvList();socRefresh()}
 function socConvList(){const b=$('scBody');if(!b)return;
   b.innerHTML=SOC.conv.length?`<ul class="sclist">${SOC.conv.map(c=>`<li data-chat="${c.id}">${socAv(c)}<span><b>${esc(socName(c))}</b><small>${c.me?'Vous : ':''}${esc(c.x)}</small></span><span class="scmeta"><small>${socTime(c.t)}</small>${c.k?`<i class="bdg">${c.k}</i>`:''}</span></li>`).join('')}</ul>`
@@ -3350,6 +3356,7 @@ function socProfile(){const m=SOC.me,b=$('scBody');
    <p class="dnote">À proximité : ${m.vis?'<b>visible</b>':'non visible'}. Votre profil (photo, nom, présentation, niveau, pays) est visible des membres qui vous trouvent par la recherche ou à proximité.</p>
    <details class="scdet"><summary>Changer de mot de passe</summary><div class="dfield"><label for="scO">Mot de passe actuel</label><input id="scO" type="password" autocomplete="current-password"></div><div class="dfield"><label for="scW2">Nouveau mot de passe</label><input id="scW2" type="password" minlength="8" autocomplete="new-password"></div><button class="btn line" id="scPw">Changer</button></details>
    <button class="btn line" id="scOut" style="margin-top:12px">Se déconnecter</button>
+   ${m.adm?'':`<details class="scdet"><summary>Accès modération</summary><p class="dnote">Réservé à l'administrateur de Leks'Academy.</p><div class="dfield"><label for="scAdm">Code administrateur</label><input id="scAdm" autocomplete="off" autocapitalize="characters" spellcheck="false"></div><button class="btn line" id="scAdmGo">Activer la modération</button></details>`}
    <details class="scdet"><summary>Supprimer mon compte</summary><p class="dnote">Supprime définitivement le profil, la photo, les contacts et toutes les conversations.</p><div class="dfield"><label for="scDW">Mot de passe</label><input id="scDW" type="password" autocomplete="current-password"></div><button class="btn line danger" id="scDel">Supprimer définitivement</button></details>`}
 async function socPhoto(f){if(!f)return;try{
   const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=URL.createObjectURL(f)});
@@ -3391,6 +3398,41 @@ async function socLive(){if(SOC.mq||!SOC.me)return;const topic=await socTopic(SO
 function socBadge(){window.__socb=SOC.tok?(SOC.unread||SOC.req?`<i class="bdg">${SOC.unread+SOC.req}</i>`:'Ouvrir'):'Entrer';const c=document.querySelector('.card[data-m="soc"] .go');if(c)c.innerHTML=window.__socb}
 async function socPushLink(){if(!SOC.tok||!S.notif)return;try{const s=await pushSub();if(s)await sapi('push',{sub:s.toJSON()})}catch(e){}}
 
+
+/* ---------- modération (comptes administrateurs) ---------- */
+SOC.modAll=false;SOC.modn=0;
+const MODLBL={hide:'Profil masqué',unhide:'Profil réaffiché',ban:'Compte suspendu',unban:'Compte rétabli',delphoto:'Photo retirée',clear:'Nom et présentation effacés',erase:'Compte supprimé',done:'Signalement classé',reopen:'Signalement rouvert'};
+function socModCard(u,reps){const fl=[u.ban?'<i class="scflag ban">Suspendu</i>':'',u.hid&&!u.ban?'<i class="scflag">Masqué</i>':'',u.adm?'<i class="scflag ok">Modérateur</i>':''].join('');
+  const keys=(reps||[]).map(r=>r.k).join(',');
+  return `<article class="scmod" data-uid="${u.id}">
+   <div class="scmh">${u.gone?'<span class="scav">?</span>':socAv(u)}<div><b>${esc(socName(u))}</b><small>${u.gone?'':'@'+esc(u.p)+(u.niv?' · '+esc(u.niv):'')+(u.pays?' · '+esc(u.pays):'')}</small>${fl}</div></div>
+   ${u.b?`<p class="scbio">« ${esc(u.b)} »</p>`:''}
+   ${u.gone?'':`<p class="dnote">Inscrit le ${new Date(u.since).toLocaleDateString('fr-FR')} · ${u.nrep?u.nrep+' membre'+(u.nrep>1?"s l'ont":" l'a")+' signalé':'aucun signalement'}${u.vis?' · visible à proximité':''}</p>`}
+   ${reps&&reps.length?`<ul class="screps">${reps.map(r=>`<li class="${r.done?'done':''}"><small>${new Date(r.t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · par ${esc(r.by)}${r.done?' · classé':''}</small>${esc(r.why||'(sans motif)')}</li>`).join('')}</ul>`:''}
+   <div class="scmb">${u.gone?'':`${u.hid?'<button class="scb" data-ma="unhide">Réafficher</button>':'<button class="scb" data-ma="hide">Masquer</button>'}
+     ${u.ban?'<button class="scb" data-ma="unban">Rétablir le compte</button>':'<button class="scb warn" data-ma="ban">Suspendre</button>'}
+     ${u.ph?'<button class="scb" data-ma="delphoto">Retirer la photo</button>':''}${u.n||u.b?'<button class="scb" data-ma="clear">Effacer nom et présentation</button>':''}
+     <button class="scb warn" data-ma="erase">Supprimer le compte</button>`}
+     ${keys?(reps.every(r=>r.done)?`<button class="scb" data-ma="reopen" data-k="${keys}">Rouvrir</button>`:`<button class="scb ok" data-ma="done" data-k="${keys}">Classer le signalement</button>`):''}</div></article>`}
+async function socMod(){const b=$('scBody');
+  b.innerHTML=`<div class="scstats" id="scStats"></div>
+   <div class="dfield"><label for="scMQ">Rechercher un membre</label><input id="scMQ" maxlength="21" autocapitalize="none" autocomplete="off" placeholder="@pseudo"></div><div id="scMRes"></div>
+   <div class="sctabs two" style="margin-top:16px"><button data-mf="0" class="${SOC.modAll?'':'on'}">À traiter</button><button data-mf="1" class="${SOC.modAll?'on':''}">Tous les signalements</button></div>
+   <div id="scML"><p class="rmwait">Chargement…</p></div>
+   <p class="dnote">La modération ne donne pas accès aux messages privés. Un profil suspendu ne peut plus se connecter. Un profil signalé par trois membres est masqué automatiquement en attendant votre décision.</p>`;
+  sapi('modstats').then(j=>{const e=$('scStats');if(e)e.innerHTML=`<span><b>${j.users}</b>membres</span><span><b>${j.near}</b>visibles à proximité</span><span><b>${j.reports}</b>signalements</span>`}).catch(()=>{});
+  try{const j=await sapi('modlist',{all:SOC.modAll});SOC.modn=j.open;socTabs();const L=$('scML');if(!L)return;
+    L.innerHTML=j.g.length?j.g.map(g=>socModCard(g.u,g.r)).join(''):`<p class="rmwait">${SOC.modAll?'Aucun signalement pour le moment.':'Aucun signalement à traiter. 👍'}</p>`}
+  catch(e){const L=$('scML');if(L)L.innerHTML=`<p class="rmwait">${esc(e.message)}</p>`}}
+let scMQT=null;
+async function socModSearch(q){const r=$('scMRes');if(!r)return;q=q.trim().replace(/^@/,'').toLowerCase();if(!q){r.innerHTML='';return}
+  try{const j=await sapi('modsearch',{q});if($('scMRes'))r.innerHTML=j.r.length?j.r.map(u=>socModCard(u)).join(''):'<p class="dnote">Aucun membre.</p>'}catch(e){r.innerHTML=`<p class="dnote">${esc(e.message)}</p>`}}
+async function socModAct(btn){const act=btn.dataset.ma,card=btn.closest('[data-uid]'),id=card.dataset.uid;
+  const ask={ban:'Suspendre ce compte ? Il sera déconnecté et ne pourra plus se reconnecter.',erase:'Supprimer définitivement ce compte, sa photo, ses contacts et ses conversations ?'}[act];
+  if(ask&&!confirm(ask))return;btn.disabled=true;
+  try{await sapi('modact',act==='done'||act==='reopen'?{act,keys:btn.dataset.k.split(',')}:{act,id});toast(MODLBL[act]);
+    const q=$('scMQ')&&$('scMQ').value.trim();if(q&&card.closest('#scMRes'))socModSearch(q);else socMod()}
+  catch(e){btn.disabled=false;toast(e.message)}}
 /* ---------- événements ---------- */
 $('soc').addEventListener('click',async e=>{const t=e.target;
   if(t.closest('#scX'))return closeSoc();
@@ -3403,6 +3445,9 @@ $('soc').addEventListener('click',async e=>{const t=e.target;
   const ca=t.closest('[data-ca]');if(ca){const id=ca.closest('[data-uid]').dataset.uid;ca.disabled=true;
     try{await sapi('contact',{id,act:ca.dataset.ca});toast({ask:'Demande envoyée',accept:'Contact ajouté : vous pouvez discuter',refuse:'Demande refusée',cancel:'Demande annulée',unblock:'Profil débloqué'}[ca.dataset.ca]||'OK');
       if(SOC.tab==='near')socNear();else socContacts();socRefresh()}catch(x){ca.disabled=false;toast(x.message)}return}
+  const ma=t.closest('[data-ma]');if(ma)return socModAct(ma);
+  const mf=t.closest('[data-mf]');if(mf){SOC.modAll=mf.dataset.mf==='1';return socMod()}
+  if(t.closest('#scAdmGo')){try{await sapi('modclaim',{code:$('scAdm').value});toast('Modération activée sur ce compte');SOC.tab='mod';socRender()}catch(x){toast(x.message)}return}
   if(t.closest('#scVis'))return socGeo();
   if(t.closest('#scHide')){try{await sapi('geo',{off:1});toast('Vous n\'êtes plus visible à proximité');socNear()}catch(x){toast(x.message)}return}
   if(t.closest('#scShare')){const text=`Rejoins-moi sur Leks'Academy ! Mon pseudo : @${SOC.me.p}`;try{if(navigator.share){await navigator.share({title:"Leks'Academy",text,url:APP_URL+'#communaute'});return}await navigator.clipboard.writeText(text+' '+APP_URL+'#communaute');toast('Invitation copiée')}catch(x){}return}
@@ -3423,7 +3468,7 @@ $('soc').addEventListener('submit',async e=>{e.preventDefault();
     SOC.tok=j.token;socSave();SOC.tab=up?'pr':'conv';toast(up?'Bienvenue ! Ajoutez une photo de profil':'Connecté');socRender();socRefresh();socLive();socPushLink();socBadge()}
   catch(x){toast(x.message)}finally{btn.disabled=false}});
 $('soc').addEventListener('change',e=>{if(e.target.id==='scPh')socPhoto(e.target.files[0])});
-$('soc').addEventListener('input',e=>{if(e.target.id==='scQ'){clearTimeout(scQT);scQT=setTimeout(()=>socSearch(e.target.value),350)}});
+$('soc').addEventListener('input',e=>{if(e.target.id==='scQ'){clearTimeout(scQT);scQT=setTimeout(()=>socSearch(e.target.value),350)}if(e.target.id==='scMQ'){clearTimeout(scMQT);scMQT=setTimeout(()=>socModSearch(e.target.value),350)}});
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go==='#communaute')openSoc()});
 if(location.hash==='#communaute')setTimeout(openSoc,300);
 if(SOC.tok){setTimeout(()=>{socRefresh();socPushLink()},2500);setInterval(()=>{if(!document.hidden&&!SOC.open)socRefresh()},180000)}
