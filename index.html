@@ -198,6 +198,20 @@ nav.tabs{grid-area:nav;display:grid;grid-template-columns:repeat(6,minmax(0,1fr)
 .dfield label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 .dfield input,.dfield select{width:100%;font-size:16px;padding:12px 14px;border-radius:10px;border:1px solid #c9a75e66;background:#ffffff0d;color:var(--ivory)}
 .dfield select option{color:#1e1517}
+.sctabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:640px;width:100%;margin:10px auto 0}.sctabs.two{grid-template-columns:1fr 1fr;margin:14px 0 0}
+.sctabs button{border:1px solid #c9a75e55;background:none;color:var(--tx1,#e2d2bd);border-radius:10px;padding:9px 4px;font-size:13px;font-weight:600}.sctabs button.on{background:#c9a75e26;border-color:var(--gold);color:var(--ivory)}
+.sclist{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}.sclist li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:#ffffff0d;border-radius:12px;padding:10px 12px}
+.sclist li[data-chat]{cursor:pointer}.sclist li>span:nth-child(2){min-width:0}.sclist b{display:block;font-size:15.5px}.sclist small{display:block;color:var(--tx4,#bba792);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scmeta{display:grid;justify-items:end;gap:4px}.scbtns{display:flex;gap:6px;align-items:center}.scbtns small{white-space:normal}
+.scb{border:1px solid #c9a75e66;background:none;color:var(--ivory);border-radius:9px;padding:7px 10px;font-size:13px}.scb.ok{background:#c9a75e33;border-color:var(--gold)}
+.scav{width:44px;height:44px;border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;font-weight:700;font-size:15px;color:#fff;flex:none;border:1px solid #c9a75e55}.scav.big{width:84px;height:84px;font-size:28px}
+.rmh .scch{display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px;min-width:0}.rmh .scch .scav{width:32px;height:32px;font-size:12px}
+.scme{display:flex;align-items:center;gap:14px;margin:6px 0 14px}.scme b{font-family:var(--serif);font-size:24px;display:block}.scme small{color:var(--gold)}
+.scok{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4;margin-top:14px;color:var(--tx1,#e2d2bd)}.scok input{margin-top:3px;width:18px;height:18px;flex:none}
+#scAuth .btn{margin-top:16px;width:100%}.scinfo{padding-left:18px;color:var(--tx1,#e2d2bd);font-size:14px;line-height:1.45}.scinfo li{margin:6px 0}
+.scdet{margin-top:12px;border:1px solid #c9a75e33;border-radius:10px;padding:10px 12px}.scdet summary{cursor:pointer;color:var(--gold)}.scdet .btn{margin-top:10px}
+.btn.danger{border-color:#d0493d;color:#ffb4ab}.rmmsgs p .sct{display:block;font-size:10.5px;opacity:.6;margin-top:3px;text-align:right}
+#scBody>.btn,#scBody .rmrow{margin-top:14px}#scBody label.btn{display:grid;place-items:center;cursor:pointer}
 .prow{display:grid;grid-template-columns:32px minmax(0,1fr) 40px;gap:8px;align-items:center}
 .prow .n{font-family:var(--serif);font-size:22px;color:var(--gold-hi);text-align:center}
 .prow button{border:1px solid #c9a75e44;background:none;color:var(--tx3,#cdb9a3);border-radius:10px;height:44px;font-size:18px}
@@ -666,6 +680,7 @@ html[data-th=clair] .rfi{--ivory:#fffdf8}
 <div class="back" id="back"></div>
 <div class="notif" id="notif" role="status" aria-live="polite"></div>
 <div class="room" id="room" role="dialog" aria-modal="true" aria-label="Salle en ligne"></div>
+<div class="room soc" id="soc" role="dialog" aria-modal="true" aria-label="Communauté"></div>
 <div class="room" id="sync" role="dialog" aria-modal="true" aria-label="Continuer sur un autre appareil"></div>
 <div class="sheet dsh" id="dsheet" role="dialog" aria-modal="true" aria-label="Défi entre amis"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="tName">
@@ -2679,6 +2694,7 @@ function renderShelf(){
    <article class="mot cit" id="citCard" aria-label="Récit du jour"><div class="k"><span>Le récit du jour</span><span>${rc[0]==='ga'?'Gabon':'Sénégal'}</span></div><h4>${esc(rc[1])}</h4><p>${esc(rc[2])}</p>${pv.m?`<p style="opacity:.8"><i>${esc(pv.l)} : ${esc(pv.m)}</i></p>`:''}<div class="row"><button class="p" id="cShare">Partager le récit</button></div></article>
    <button class="card" data-m="daily" ${done?'disabled':''}><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M20 4c-8 1-13 6-15 16"/><path d="M20 4c0 6-4 10-11 11"/></svg></span><span><b>Article du jour</b><small>${done?'Rendu aujourd\'hui. Revenez demain.':esc(T[dq.w].n)+' · points doublés'}</small></span><span class="go">${done?'✓':'Lire'}</span></button>
    <button class="card" data-m="salle"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h11v8H8l-4 3zM15 9h5v8l-3-2h-6v-2"/></svg></span><span><b>Salle en ligne</b><small>En direct avec vos amis, chacun sur son téléphone, chat inclus</small></span><span class="go">Entrer</span></button>
+   <button class="card" data-m="soc"><span class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 13.8c2.6-.3 4.7 1.4 5.5 4.2"/></svg></span><span><b>Communauté</b><small>Votre compte, vos contacts, messages privés et membres à proximité</small></span><span class="go">${window.__socb||'Entrer'}</span></button>
    <button class="card" data-m="duel"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 4l9 9M4 4h4M4 4v4M20 4l-9 9M20 4h-4M20 4v4M7 14l3 3M17 14l-3 3M5 19l3-3M19 19l-3-3"/></svg></span><span><b>Défi entre amis</b><small>2 à 4 joueurs sur ce téléphone, ou en ligne par lien</small></span><span class="go">Défier</span></button>
    <button class="card" data-m="blitz"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9"/></svg></span><span><b>Plaidoirie éclair</b><small>10 articles tirés de tous les tomes, 20 secondes chacun</small></span><span class="go">Plaider</span></button>
    <button class="card${nm?'':' idle'}" data-m="rev"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h10v18l-5-4-5 4z"/></svg></span><span><b>Révisions</b><small>${nm?nm+' article'+(nm>1?'s':'')+' à revoir':'Vos réponses fausses viendront ici'}</small></span><span class="go">${nm?'Revoir':'?'}</span></button>${nm?`<button class="card" data-m="fiches"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM8 9h8M8 13h8M8 17h5"/></svg></span><span><b>Fiches de révision</b><small>Vos erreurs expliquées : bonne réponse, notion, pièges</small></span><span class="go">Lire</span></button>`:''}
@@ -2726,7 +2742,7 @@ function closeTome(){$('back').classList.remove('on');$('sheet').classList.remov
 $('shelves').addEventListener('click',e=>{const s=e.target.closest('.spine');if(s)openTome(s.dataset.k)});
 $('back').addEventListener('click',closeTome);
 $('tGo').addEventListener('click',()=>{$('cover').classList.add('open');snd('page');setTimeout(()=>{closeTome();start('tome',sel)},reduce?0:480)});
-$('ex').addEventListener('click',e=>{if(e.target.closest('#wOk')){if(S.word!==today()){S.word=today();S.xp+=5;save();try{snd('page')}catch(_){}renderTop();renderShelf();toast('Mot retenu. +5 XP')}return}if(e.target.closest('#wLex')){show('lex');return}if(e.target.closest('#cShare')){shareCite();return}const c=e.target.closest('.card[data-m]');if(!c||c.disabled)return;if(c.dataset.m==='duel')return openDuel();if(c.dataset.m==='salle')return openRoom();if(c.dataset.m==='fiches')return openFiches();start(c.dataset.m)});
+$('ex').addEventListener('click',e=>{if(e.target.closest('#wOk')){if(S.word!==today()){S.word=today();S.xp+=5;save();try{snd('page')}catch(_){}renderTop();renderShelf();toast('Mot retenu. +5 XP')}return}if(e.target.closest('#wLex')){show('lex');return}if(e.target.closest('#cShare')){shareCite();return}const c=e.target.closest('.card[data-m]');if(!c||c.disabled)return;if(c.dataset.m==='duel')return openDuel();if(c.dataset.m==='salle')return openRoom();if(c.dataset.m==='soc')return openSoc();if(c.dataset.m==='fiches')return openFiches();start(c.dataset.m)});
 /* barème */
 const BR=[[0,1e6,0],[1e6,3e6,.1],[3e6,8e6,.25],[8e6,Infinity,.4]];
 const BC=['#b9ad9c','#c9a75e','#9a3a3f','#6b1d2a'];
@@ -3231,6 +3247,187 @@ async function ntfToggle(){
     const c=citeDay();await r.showNotification('Notifications activées ✅',{body:'Mbolo ! Chaque jour : citation juridique, mot du jour et rappels. Pour commencer : « '+c[0]+' »',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'leks-hello'})}catch(e){}
   toast(bg?'Notifications quotidiennes activées':'Activées : les rappels s\'affichent aussi à chaque ouverture');
 }
+/* communauté : comptes, photo de profil, contacts, messages privés, personnes à proximité (serveur leks-push) */
+const SAPI=PUSH+'s/';
+const SOC={tok:(()=>{try{return localStorage.getItem('lk.soc')||''}catch(e){return ''}})(),me:null,tab:'conv',conv:[],req:0,unread:0,chat:null,msgs:[],mq:null,poll:null,open:false};
+try{SOC.me=JSON.parse(localStorage.getItem('lk.socme')||'null')}catch(e){}
+const socSave=()=>{try{SOC.tok?localStorage.setItem('lk.soc',SOC.tok):localStorage.removeItem('lk.soc');SOC.me?localStorage.setItem('lk.socme',JSON.stringify(SOC.me)):localStorage.removeItem('lk.socme')}catch(e){}};
+async function sapi(act,body){
+  let r;try{r=await fetch(SAPI+act,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},SOC.tok?{Authorization:'Bearer '+SOC.tok}:{}),body:JSON.stringify(body||{})})}catch(e){throw new Error('Pas de connexion Internet.')}
+  let j={};try{j=await r.json()}catch(e){}
+  if(r.status===401&&SOC.tok&&act!=='login'&&act!=='erase'&&act!=='password'){SOC.tok='';SOC.me=null;socSave();if(SOC.open)socRender()}
+  if(!r.ok)throw new Error(j.error||'Erreur du serveur.');
+  if(j.me){SOC.me=j.me;socSave()}
+  return j}
+const SNIV=['L1','L2','L3','M1','M2','Doctorat','Professionnel','Autre'];
+const socName=u=>u.n||'@'+u.p;
+function socAv(u,big){const c=['#8a3a1f','#2f6a48','#1f5f8b','#6b2a4a','#74391b','#42362b'][parseInt(String(u.id||'0').slice(0,4),16)%6];
+  const ini=esc((u.n||u.p||'?').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase());
+  return u.ph?`<img class="scav${big?' big':''}" src="${SAPI}ph/${u.id}.jpg?v=${u.ph}" alt="" loading="lazy">`:`<span class="scav${big?' big':''}" style="background:${c}">${ini}</span>`}
+const socTime=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
+async function socTopic(id){const h=new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode('leks-dm:'+id)));return 'leksacademy/dm1/'+[...h.slice(0,12)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+
+function openSoc(){closeTome();SOC.open=true;$('soc').classList.add('on');document.body.classList.add('rmopen');
+  if(location.hash==='#communaute')history.replaceState(null,'',location.pathname+location.search);
+  socRender();if(SOC.tok){socRefresh();socLive()}try{snd('page')}catch(e){}}
+function closeSoc(){SOC.open=false;SOC.chat=null;$('soc').classList.remove('on');document.body.classList.remove('rmopen');$('soc').innerHTML='';
+  clearInterval(SOC.poll);SOC.poll=null;if(SOC.mq){SOC.mq.close();SOC.mq=null}socBadge()}
+function socHead(t,back){return `<div class="rmh"><button class="cback" id="${back?'scBack':'scX'}">‹ ${back?'Retour':'Fermer'}</button><b>${t}</b><span></span></div>`}
+
+function socRender(){
+  const el=$('soc');if(!SOC.open)return;
+  if(!SOC.tok||!SOC.me){el.innerHTML=socHead('Communauté')+socAuthHtml();return}
+  if(SOC.chat){socChatHtml();return}
+  const t=SOC.tab,tb=(k,n,b)=>`<button data-sct="${k}" class="${t===k?'on':''}">${n}${b?`<i class="bdg">${b}</i>`:''}</button>`;
+  el.innerHTML=socHead('Communauté')+`<div class="sctabs" data-main>${tb('conv','Discussions',SOC.unread)}${tb('ct','Contacts',SOC.req)}${tb('near','À proximité')}${tb('pr','Profil')}</div><div class="rmbody" id="scBody"><p class="rmwait">Chargement…</p></div>`;
+  ({conv:socConv,ct:socContacts,near:socNear,pr:socProfile})[t]();
+}
+
+function socAuthHtml(){return `<div class="rmbody"><h2>La communauté Leks'Academy</h2>
+  <p class="lead">Créez votre compte pour ajouter des camarades, discuter en privé et découvrir les étudiants et juristes près de chez vous.</p>
+  <div class="sctabs two"><button data-sca="up" class="on">Créer un compte</button><button data-sca="in">Se connecter</button></div>
+  <form id="scAuth" data-m="up" autocomplete="on">
+   <div class="dfield"><label for="scP">Pseudo</label><input id="scP" maxlength="20" autocomplete="username" autocapitalize="none" placeholder="ex. awa_ndiaye" required></div>
+   <div class="dfield scup"><label for="scN">Nom affiché</label><input id="scN" maxlength="40" autocomplete="name" placeholder="ex. Awa Ndiaye"></div>
+   <div class="dfield"><label for="scW">Mot de passe</label><input id="scW" type="password" minlength="8" maxlength="200" autocomplete="new-password" placeholder="8 caractères au moins" required></div>
+   <div class="dfield scup"><label for="scL">Niveau</label><select id="scL"><option value="">Non précisé</option>${SNIV.map(x=>`<option>${x}</option>`).join('')}</select></div>
+   <div class="dfield scup"><label for="scY">Pays</label><input id="scY" maxlength="30" placeholder="ex. Gabon"></div>
+   <label class="scok scup"><input type="checkbox" id="scOk"> J'accepte les règles de la communauté : respect, pas de harcèlement, pas de contenu choquant, pas de données personnelles d'autrui. Un profil signalé par plusieurs membres est masqué.</label>
+   <button class="btn" type="submit" id="scGo">Créer mon compte</button>
+  </form>
+  <p class="dnote">Retenez bien votre mot de passe : il n'y a pas d'adresse e-mail, donc pas de réinitialisation. Il est conservé sous forme chiffrée (empreinte) sur le serveur. Les messages privés sont stockés sur le serveur Leks'Academy pour que vous les retrouviez sur tous vos appareils. Vous pouvez supprimer votre compte et vos données à tout moment.</p></div>`}
+
+/* ---------- discussions ---------- */
+async function socRefresh(){if(!SOC.tok)return;try{const j=await sapi('poll');SOC.conv=j.conv;SOC.req=j.req;SOC.unread=j.unread;socBadge();
+  if(SOC.open&&!SOC.chat){socTabs();if(SOC.tab==='conv')socConvList()}}catch(e){}}
+function socTabs(){const tabs=$('soc').querySelector('.sctabs[data-main]');if(!tabs)return;tabs.querySelector('[data-sct="conv"]').innerHTML='Discussions'+(SOC.unread?`<i class="bdg">${SOC.unread}</i>`:'');tabs.querySelector('[data-sct="ct"]').innerHTML='Contacts'+(SOC.req?`<i class="bdg">${SOC.req}</i>`:'')}
+function socConv(){socConvList();socRefresh()}
+function socConvList(){const b=$('scBody');if(!b)return;
+  b.innerHTML=SOC.conv.length?`<ul class="sclist">${SOC.conv.map(c=>`<li data-chat="${c.id}">${socAv(c)}<span><b>${esc(socName(c))}</b><small>${c.me?'Vous : ':''}${esc(c.x)}</small></span><span class="scmeta"><small>${socTime(c.t)}</small>${c.k?`<i class="bdg">${c.k}</i>`:''}</span></li>`).join('')}</ul>`
+   :`<p class="rmwait">Aucune discussion pour le moment.</p><p class="dnote" style="text-align:center">Ajoutez des camarades dans l'onglet « Contacts » ou « À proximité ». Dès qu'ils acceptent, vous pouvez leur écrire.</p><button class="btn" data-sct="ct">Trouver des contacts</button>`}
+
+/* ---------- contacts ---------- */
+async function socContacts(){const b=$('scBody');
+  b.innerHTML=`<div class="dfield"><label for="scQ">Rechercher un pseudo</label><input id="scQ" maxlength="21" autocapitalize="none" autocomplete="off" placeholder="@pseudo"></div><div id="scRes"></div><div id="scCt"><p class="rmwait">Chargement…</p></div>
+   <div class="rmcode" style="margin-top:18px"><small>Votre pseudo</small><b style="font-size:26px;letter-spacing:.04em">@${esc(SOC.me.p)}</b><button class="btn line" id="scShare">Inviter un ami</button></div>`;
+  try{const j=await sapi('contacts');const row=(u,btns)=>`<li data-uid="${u.id}">${socAv(u)}<span><b>${esc(socName(u))}</b><small>@${esc(u.p)}${u.niv?' · '+esc(u.niv):''}${u.pays?' · '+esc(u.pays):''}</small></span><span class="scbtns">${btns}</span></li>`;
+    const sec=(t,L,f)=>L.length?`<h3 class="rmt">${t}</h3><ul class="sclist">${L.map(f).join('')}</ul>`:'';
+    $('scCt').innerHTML=(sec('Demandes reçues',j.i,u=>row(u,`<button class="scb ok" data-ca="accept">Accepter</button><button class="scb" data-ca="refuse">Refuser</button>`))
+     +sec('Mes contacts',j.f,u=>row(u,`<button class="scb ok" data-chat="${u.id}">Écrire</button><button class="scb" data-menu="1">⋯</button>`))
+     +sec('Demandes envoyées',j.o,u=>row(u,`<button class="scb" data-ca="cancel">Annuler</button>`))
+     +sec('Profils bloqués',j.b,u=>row(u,`<button class="scb" data-ca="unblock">Débloquer</button>`)))||'<p class="rmwait">Pas encore de contact. Cherchez un pseudo ci-dessus ou allez dans « À proximité ».</p>';
+    SOC.req=j.i.length;socBadge();socTabs()}catch(e){$('scCt').innerHTML=`<p class="rmwait">${esc(e.message)}</p>`}}
+let scQT=null;
+async function socSearch(q){const r=$('scRes');if(!r)return;q=q.trim().replace(/^@/,'').toLowerCase();if(q.length<2){r.innerHTML='';return}
+  try{const j=await sapi('search',{q});if(!$('scRes'))return;r.innerHTML=j.r.length?`<ul class="sclist">${j.r.map(u=>`<li data-uid="${u.id}">${socAv(u)}<span><b>${esc(socName(u))}</b><small>@${esc(u.p)}${u.niv?' · '+esc(u.niv):''}</small></span><span class="scbtns"><button class="scb ok" data-ca="ask">Ajouter</button></span></li>`).join('')}</ul>`:'<p class="dnote">Aucun pseudo ne commence ainsi.</p>'}catch(e){r.innerHTML=`<p class="dnote">${esc(e.message)}</p>`}}
+
+/* ---------- à proximité ---------- */
+async function socNear(){const b=$('scBody'),me=SOC.me;
+  if(!me.vis){b.innerHTML=`<h2>Qui étudie près de vous ?</h2><p class="lead">Rendez-vous visible pour voir les membres situés à moins de 30 km, et être vu d'eux.</p>
+   <ul class="scinfo"><li>Désactivé par défaut. Vous pouvez le couper à tout moment.</li><li>Votre position exacte n'est jamais enregistrée ni montrée : seule une zone d'environ 1 km est gardée, pendant 24 heures au plus.</li><li>Les autres voient seulement une distance arrondie (« moins de 2 km », « environ 5 km »…), jamais votre adresse.</li><li>Pour discuter, il faut que vous acceptiez sa demande de contact.</li></ul>
+   <button class="btn" id="scVis">Me rendre visible à proximité</button>`;return}
+  b.innerHTML='<p class="rmwait">Recherche des membres proches…</p>';
+  try{const j=await sapi('near');const L=j.r;
+    b.innerHTML=(L.length?`<ul class="sclist">${L.map(u=>`<li data-uid="${u.id}">${socAv(u)}<span><b>${esc(socName(u))}</b><small>${esc(u.dt)}${u.niv?' · '+esc(u.niv):''}${u.b?' · '+esc(u.b):''}</small></span><span class="scbtns">${u.st==='f'?`<button class="scb ok" data-chat="${u.id}">Écrire</button>`:u.st==='o'?'<small>Demande envoyée</small>':u.st==='i'?'<button class="scb ok" data-ca="accept">Accepter</button>':'<button class="scb ok" data-ca="ask">Ajouter</button>'}<button class="scb" data-menu="1">⋯</button></span></li>`).join('')}</ul>`
+      :'<p class="rmwait">Personne de visible autour de vous pour l\'instant. Revenez plus tard, ou invitez vos camarades.</p>')
+      +`<div class="rmrow" style="margin-top:16px"><button class="btn line" id="scVis">Actualiser ma zone</button><button class="btn line" id="scHide">Ne plus être visible</button></div>`}
+  catch(e){b.innerHTML=`<p class="rmwait">${esc(e.message)}</p><button class="btn line" id="scVis">Réessayer</button>`}}
+function socGeo(){if(!('geolocation' in navigator)){toast('Localisation indisponible sur cet appareil');return}
+  toast('Recherche de votre zone…');
+  navigator.geolocation.getCurrentPosition(async p=>{try{await sapi('geo',{lat:p.coords.latitude,lon:p.coords.longitude});socNear()}catch(e){toast(e.message)}},
+    e=>toast(e.code===1?'Localisation refusée : autorisez-la dans les réglages du téléphone':'Position introuvable, réessayez'),{enableHighAccuracy:false,timeout:15000,maximumAge:600000})}
+
+/* ---------- profil ---------- */
+function socProfile(){const m=SOC.me,b=$('scBody');
+  b.innerHTML=`<div class="scme">${socAv(m,1)}<div><b>${esc(socName(m))}</b><small>@${esc(m.p)}</small></div></div>
+   <div class="rmrow"><label class="btn line" for="scPh">${m.ph?'Changer la photo':'Ajouter une photo'}</label>${m.ph?'<button class="btn line" id="scPhDel">Retirer la photo</button>':''}</div><input type="file" id="scPh" accept="image/*" hidden>
+   <div class="dfield"><label for="scN">Nom affiché</label><input id="scN" maxlength="40" value="${esc(m.n)}"></div>
+   <div class="dfield"><label for="scB">Présentation</label><input id="scB" maxlength="160" value="${esc(m.b)}" placeholder="ex. Étudiante en L3 droit des affaires à l'UOB"></div>
+   <div class="dfield"><label for="scL">Niveau</label><select id="scL"><option value="">Non précisé</option>${SNIV.map(x=>`<option${x===m.niv?' selected':''}>${x}</option>`).join('')}</select></div>
+   <div class="dfield"><label for="scY">Pays</label><input id="scY" maxlength="30" value="${esc(m.pays)}"></div>
+   <button class="btn" id="scSave">Enregistrer le profil</button>
+   <h3 class="rmt">Compte</h3>
+   <p class="dnote">À proximité : ${m.vis?'<b>visible</b>':'non visible'}. Votre profil (photo, nom, présentation, niveau, pays) est visible des membres qui vous trouvent par la recherche ou à proximité.</p>
+   <details class="scdet"><summary>Changer de mot de passe</summary><div class="dfield"><label for="scO">Mot de passe actuel</label><input id="scO" type="password" autocomplete="current-password"></div><div class="dfield"><label for="scW2">Nouveau mot de passe</label><input id="scW2" type="password" minlength="8" autocomplete="new-password"></div><button class="btn line" id="scPw">Changer</button></details>
+   <button class="btn line" id="scOut" style="margin-top:12px">Se déconnecter</button>
+   <details class="scdet"><summary>Supprimer mon compte</summary><p class="dnote">Supprime définitivement le profil, la photo, les contacts et toutes les conversations.</p><div class="dfield"><label for="scDW">Mot de passe</label><input id="scDW" type="password" autocomplete="current-password"></div><button class="btn line danger" id="scDel">Supprimer définitivement</button></details>`}
+async function socPhoto(f){if(!f)return;try{
+  const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=URL.createObjectURL(f)});
+  const s=Math.min(img.naturalWidth,img.naturalHeight),c=document.createElement('canvas');c.width=c.height=256;
+  c.getContext('2d').drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,256,256);URL.revokeObjectURL(img.src);
+  let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>190000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}
+  toast('Envoi de la photo…');await sapi('photo',{img:d});toast('Photo de profil mise à jour');socProfile()}catch(e){toast(e.message||'Image illisible')}}
+
+/* ---------- conversation ---------- */
+async function socOpenChat(id){let u=SOC.conv.find(c=>c.id===id);
+  if(!u){try{u=(await sapi('user',{id})).u}catch(e){toast(e.message);return}}
+  SOC.chat=u;SOC.msgs=[];socChatHtml();socLoadMsgs();clearInterval(SOC.poll);SOC.poll=setInterval(()=>{if(!document.hidden)socLoadMsgs()},15000)}
+function socChatHtml(){const u=SOC.chat;
+  $('soc').innerHTML=`<div class="rmh"><button class="cback" id="scBack">‹ Retour</button><b class="scch">${socAv(u)} ${esc(socName(u))}</b><span><button class="scb" data-menu="1" data-uid="${u.id}">⋯</button></span></div>
+   <div class="rmbody rmchat" style="padding-bottom:0"><div class="rmmsgs" id="scMsgs"><p class="sys">Chargement…</p></div>
+   <form class="rmform" id="scF" style="padding-bottom:max(12px,env(safe-area-inset-bottom))"><input id="scT" maxlength="1000" autocomplete="off" placeholder="Votre message" enterkeyhint="send"><button class="btn" aria-label="Envoyer">➤</button></form></div>`}
+function socMsgsHtml(){const b=$('scMsgs');if(!b)return;const me=SOC.me.id,end=b.scrollHeight-b.scrollTop-b.clientHeight<80;
+  b.innerHTML=SOC.msgs.length?SOC.msgs.map(m=>`<p class="${m.f===me?'mine':''}">${esc(m.x)}<small class="sct">${socTime(m.t)}</small></p>`).join(''):'<p class="sys">Écrivez le premier message. Restez courtois : vous pouvez bloquer ou signaler un profil avec le bouton ⋯.</p>';
+  if(end||!b.dataset.s){b.scrollTop=b.scrollHeight;b.dataset.s=1}}
+async function socLoadMsgs(){const u=SOC.chat;if(!u)return;const since=SOC.msgs.length?SOC.msgs[SOC.msgs.length-1].t:0;
+  try{const j=await sapi('msgs',{with:u.id,since});if(SOC.chat!==u)return;const ids=new Set(SOC.msgs.map(m=>m.i));const add=j.l.filter(m=>!ids.has(m.i));
+    if(add.length||!SOC.msgs.length){SOC.msgs=SOC.msgs.concat(add);socMsgsHtml();if(add.some(m=>m.f!==SOC.me.id)&&since)try{snd('page')}catch(e){}}}catch(e){const b=$('scMsgs');if(b&&!SOC.msgs.length)b.innerHTML=`<p class="sys">${esc(e.message)}</p>`}}
+async function socSend(){const i=$('scT'),x=i.value.trim(),u=SOC.chat;if(!x||!u)return;i.value='';
+  try{const j=await sapi('send',{to:u.id,x});SOC.msgs.push(j.m);socMsgsHtml();if(SOC.mq&&SOC.mq.ok)SOC.mq.pub(await socTopic(u.id),te.encode('1'))}
+  catch(e){i.value=x;toast(e.message)}}
+
+/* ---------- menu d'un profil : retirer, bloquer, signaler ---------- */
+async function socMenu(id){const u=SOC.conv.find(c=>c.id===id)||(SOC.chat&&SOC.chat.id===id?SOC.chat:null)||{id,p:'',n:''};
+  const ch=prompt(`${socName(u)||'Ce profil'} :\n1 = retirer des contacts\n2 = bloquer\n3 = signaler un comportement\n(tapez le numéro)`);
+  try{if(ch==='1'&&confirm('Retirer ce contact ?')){await sapi('contact',{id,act:'remove'});toast('Contact retiré')}
+    else if(ch==='2'&&confirm('Bloquer ce profil ? Il ne pourra plus vous écrire ni vous voir.')){await sapi('contact',{id,act:'block'});toast('Profil bloqué')}
+    else if(ch==='3'){const why=prompt('Décrivez brièvement le problème :');if(why===null)return;await sapi('report',{id,why});toast('Signalement envoyé, merci')}
+    else return;
+    if(SOC.chat&&(ch==='1'||ch==='2')){SOC.chat=null;clearInterval(SOC.poll)}socRefresh();socRender()}catch(e){toast(e.message)}}
+
+/* ---------- temps réel : « sonnette » MQTT (sans contenu) puis lecture sur le serveur ---------- */
+async function socLive(){if(SOC.mq||!SOC.me)return;const topic=await socTopic(SOC.me.id);let k=0;
+  const go=()=>{const mq=mqConnect(BROKERS[k%BROKERS.length],'lks'+Math.random().toString(36).slice(2,10),()=>{if(SOC.chat)socLoadMsgs();socRefresh()},st=>{if(st==='fail'||st==='down'){if(SOC.mq===mq&&SOC.open){SOC.mq=null;k++;if(k<4)setTimeout(()=>{if(SOC.open&&!SOC.mq)go()},2000)}}});SOC.mq=mq;mq.sub(topic)};go()}
+function socBadge(){window.__socb=SOC.tok?(SOC.unread||SOC.req?`<i class="bdg">${SOC.unread+SOC.req}</i>`:'Ouvrir'):'Entrer';const c=document.querySelector('.card[data-m="soc"] .go');if(c)c.innerHTML=window.__socb}
+async function socPushLink(){if(!SOC.tok||!S.notif)return;try{const s=await pushSub();if(s)await sapi('push',{sub:s.toJSON()})}catch(e){}}
+
+/* ---------- événements ---------- */
+$('soc').addEventListener('click',async e=>{const t=e.target;
+  if(t.closest('#scX'))return closeSoc();
+  if(t.closest('#scBack')){SOC.chat=null;clearInterval(SOC.poll);socRender();socRefresh();return}
+  const a=t.closest('[data-sca]');if(a){const f=$('scAuth');f.dataset.m=a.dataset.sca;a.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===a));
+    f.querySelectorAll('.scup').forEach(x=>x.hidden=a.dataset.sca==='in');$('scGo').textContent=a.dataset.sca==='in'?'Se connecter':'Créer mon compte';$('scW').autocomplete=a.dataset.sca==='in'?'current-password':'new-password';return}
+  const tb=t.closest('[data-sct]');if(tb){SOC.tab=tb.dataset.sct;socRender();return}
+  const mn=t.closest('[data-menu]');if(mn){const li=mn.closest('[data-uid]');return socMenu(li.dataset.uid)}
+  const chat=t.closest('[data-chat]');if(chat)return socOpenChat(chat.dataset.chat);
+  const ca=t.closest('[data-ca]');if(ca){const id=ca.closest('[data-uid]').dataset.uid;ca.disabled=true;
+    try{await sapi('contact',{id,act:ca.dataset.ca});toast({ask:'Demande envoyée',accept:'Contact ajouté : vous pouvez discuter',refuse:'Demande refusée',cancel:'Demande annulée',unblock:'Profil débloqué'}[ca.dataset.ca]||'OK');
+      if(SOC.tab==='near')socNear();else socContacts();socRefresh()}catch(x){ca.disabled=false;toast(x.message)}return}
+  if(t.closest('#scVis'))return socGeo();
+  if(t.closest('#scHide')){try{await sapi('geo',{off:1});toast('Vous n\'êtes plus visible à proximité');socNear()}catch(x){toast(x.message)}return}
+  if(t.closest('#scShare')){const text=`Rejoins-moi sur Leks'Academy ! Mon pseudo : @${SOC.me.p}`;try{if(navigator.share){await navigator.share({title:"Leks'Academy",text,url:APP_URL+'#communaute'});return}await navigator.clipboard.writeText(text+' '+APP_URL+'#communaute');toast('Invitation copiée')}catch(x){}return}
+  if(t.closest('#scSave')){try{await sapi('profile',{nom:$('scN').value,bio:$('scB').value,niv:$('scL').value,pays:$('scY').value});toast('Profil enregistré');socProfile()}catch(x){toast(x.message)}return}
+  if(t.closest('#scPhDel')){try{await sapi('photo',{del:1});toast('Photo retirée');socProfile()}catch(x){toast(x.message)}return}
+  if(t.closest('#scPw')){try{await sapi('password',{old:$('scO').value,pwd:$('scW2').value});toast('Mot de passe changé')}catch(x){toast(x.message)}return}
+  if(t.closest('#scOut')){let ep=null;try{const r=await navigator.serviceWorker.ready,s=await r.pushManager.getSubscription();ep=s&&s.endpoint}catch(x){}
+    sapi('logout',{endpoint:ep}).catch(()=>{});SOC.tok='';SOC.me=null;SOC.conv=[];SOC.unread=SOC.req=0;socSave();if(SOC.mq){SOC.mq.close();SOC.mq=null}socRender();socBadge();return}
+  if(t.closest('#scDel')){if(!confirm('Supprimer définitivement votre compte et toutes vos conversations ?'))return;
+    try{await sapi('erase',{pwd:$('scDW').value});SOC.tok='';SOC.me=null;SOC.conv=[];socSave();toast('Compte supprimé');socRender();socBadge()}catch(x){toast(x.message)}return}
+});
+$('soc').addEventListener('submit',async e=>{e.preventDefault();
+  if(e.target.id==='scF')return socSend();
+  if(e.target.id!=='scAuth')return;const f=e.target,up=f.dataset.m==='up',btn=$('scGo');
+  if(up&&!$('scOk').checked){toast('Acceptez les règles de la communauté');return}
+  btn.disabled=true;
+  try{const j=await sapi(up?'signup':'login',up?{pseudo:$('scP').value,pwd:$('scW').value,nom:$('scN').value,niv:$('scL').value,pays:$('scY').value,ok:1}:{pseudo:$('scP').value,pwd:$('scW').value});
+    SOC.tok=j.token;socSave();SOC.tab=up?'pr':'conv';toast(up?'Bienvenue ! Ajoutez une photo de profil':'Connecté');socRender();socRefresh();socLive();socPushLink();socBadge()}
+  catch(x){toast(x.message)}finally{btn.disabled=false}});
+$('soc').addEventListener('change',e=>{if(e.target.id==='scPh')socPhoto(e.target.files[0])});
+$('soc').addEventListener('input',e=>{if(e.target.id==='scQ'){clearTimeout(scQT);scQT=setTimeout(()=>socSearch(e.target.value),350)}});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go==='#communaute')openSoc()});
+if(location.hash==='#communaute')setTimeout(openSoc,300);
+if(SOC.tok){setTimeout(()=>{socRefresh();socPushLink()},2500);setInterval(()=>{if(!document.hidden&&!SOC.open)socRefresh()},180000)}
+
 const apkIntent=a=>{location.href='intent://notif?a='+a+'#Intent;scheme=leksacademy;package=app.netlify.leks_academy;end'};
 const isAndroid=/Android/i.test(navigator.userAgent),isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
 function ntfRender(){const h=$('ntfHint'),b=$('ntfBtns');if(!h||!b)return;
