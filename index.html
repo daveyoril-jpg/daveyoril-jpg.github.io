@@ -47,7 +47,7 @@ main{grid-area:main;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-be
 .head h2{font-size:clamp(34px,8vw,46px);color:var(--ivory)}
 .head p{margin:6px 0 0;color:var(--tx2,#d9c9b5);max-width:48ch}
 .rule{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:18px 0;opacity:.6}
-nav.tabs{grid-area:nav;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px var(--sr) max(8px,env(safe-area-inset-bottom)) var(--sl);border-top:1px solid #c9a75e33;background:color-mix(in srgb,var(--bg3,#16050a) 86%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+nav.tabs{grid-area:nav;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:6px var(--sr) max(8px,env(safe-area-inset-bottom)) var(--sl);border-top:1px solid #c9a75e33;background:color-mix(in srgb,var(--bg3,#16050a) 86%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;min-height:54px;font-size:12px;font-weight:500;color:var(--tx4,#bba792)}
 .tab.on{color:var(--gold-hi)}
 .tab.on svg.i{stroke-width:2}
@@ -201,7 +201,7 @@ nav.tabs{grid-area:nav;display:grid;grid-template-columns:repeat(6,minmax(0,1fr)
 .sctabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:640px;width:100%;margin:10px auto 0}.sctabs.two{grid-template-columns:1fr 1fr;margin:14px 0 0}
 .sctabs button{border:1px solid #c9a75e55;background:none;color:var(--tx1,#e2d2bd);border-radius:10px;padding:9px 4px;font-size:13px;font-weight:600}.sctabs button.on{background:#c9a75e26;border-color:var(--gold);color:var(--ivory)}
 .sclist{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}.sclist li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:#ffffff0d;border-radius:12px;padding:10px 12px}
-.sclist li[data-chat]{cursor:pointer}.sclist li>span:nth-child(2){min-width:0}.sclist b{display:block;font-size:15.5px}.sclist small{display:block;color:var(--tx4,#bba792);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sclist li[data-chat],.sclist li[data-room],.sclist [data-prof]{cursor:pointer}.sclist li>span:nth-child(2){min-width:0}.sclist b{display:block;font-size:15.5px}.sclist small{display:block;color:var(--tx4,#bba792);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .scmeta{display:grid;justify-items:end;gap:4px}.scbtns{display:flex;gap:6px;align-items:center}.scbtns small{white-space:normal}
 .scb{border:1px solid #c9a75e66;background:none;color:var(--ivory);border-radius:9px;padding:7px 10px;font-size:13px}.scb.ok{background:#c9a75e33;border-color:var(--gold)}
 .scav{width:44px;height:44px;border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;font-weight:700;font-size:15px;color:#fff;flex:none;border:1px solid #c9a75e55}.scav.big{width:84px;height:84px;font-size:28px}
@@ -212,12 +212,44 @@ nav.tabs{grid-area:nav;display:grid;grid-template-columns:repeat(6,minmax(0,1fr)
 .scdet{margin-top:12px;border:1px solid #c9a75e33;border-radius:10px;padding:10px 12px}.scdet summary{cursor:pointer;color:var(--gold)}.scdet .btn{margin-top:10px}
 .btn.danger{border-color:#d0493d;color:#ffb4ab}.rmmsgs p .sct{display:block;font-size:10.5px;opacity:.6;margin-top:3px;text-align:right}
 #scBody>.btn,#scBody .rmrow{margin-top:14px}
+#v-soc.on{display:flex;flex-direction:column;height:100%;max-width:760px;padding:0 calc(12px + var(--sr)) 0 calc(12px + var(--sl));animation:none}
+#soc{flex:1;display:flex;flex-direction:column;min-height:0;color:var(--ivory)}#soc .rmbody{padding-bottom:16px}
+#soc .rmh{grid-template-columns:auto 1fr auto}.tab{position:relative}.tbdg{position:absolute;top:2px;left:calc(50% + 6px);font-style:normal;background:var(--wax);color:#fff;border-radius:9px;padding:0 6px;font-size:11px;line-height:17px}
+.scver{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:linear-gradient(145deg,var(--gold-hi),var(--gold-lo));color:var(--lea);font-size:11px;font-weight:800;margin-left:5px;vertical-align:1px;font-style:normal}
+.scverl{display:inline-flex;align-items:center;gap:6px;background:#c9a75e26;border:1px solid #c9a75e77;border-radius:99px;padding:4px 12px;font-size:13px;color:var(--gold-hi);margin-top:6px}
+.sccrop{display:grid;justify-items:center;gap:12px}.sccrop canvas{width:280px;height:280px;border-radius:50%;touch-action:none;cursor:grab;box-shadow:0 0 0 3px var(--gold),0 10px 30px #0008;background:#0004}
+.sccrop input[type=range]{width:260px;margin:0}.sccrop input[type=range]::-webkit-slider-runnable-track{background:#c9a75e55}.sccrop input[type=range]::-moz-range-track{background:#c9a75e55}
+.tab .ts{display:none}.tab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:520px){.tab .tl{display:none}.tab .ts{display:inline}.tab{font-size:11px;padding:6px 0}.tab .ts.sm{font-size:10px;letter-spacing:-.02em}nav.tabs{grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.35fr) minmax(0,1fr)}}.scvp img{max-width:100%;border-radius:10px;margin-top:8px}
+.scvf{display:grid;gap:4px}
 .scmod{background:#ffffff0d;border:1px solid #c9a75e33;border-radius:14px;padding:12px;margin-top:10px}.scmh{display:flex;gap:12px;align-items:center}.scmh b{display:block;font-size:16px}.scmh small{color:var(--tx4,#bba792);font-size:12.5px}
 .scflag{display:inline-block;font-style:normal;font-size:11px;border-radius:6px;padding:1px 7px;margin:4px 6px 0 0;background:#c9a75e33;color:var(--gold-hi)}.scflag.ban{background:#a5261c;color:#fff}.scflag.ok{background:#2f6a48;color:#fff}
 .scbio{margin:8px 0 0;font-size:14px;color:var(--tx1,#e2d2bd)}.screps{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.screps li{background:#00000033;border-left:3px solid var(--wax);border-radius:6px;padding:7px 10px;font-size:14px}.screps li.done{opacity:.55;border-color:#4caf6a}.screps small{display:block;color:var(--gold);font-size:11.5px;margin-bottom:2px}
 .scmb{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.scb.warn{border-color:#d0493d;color:#ffb4ab}
 .scstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.scstats span{background:#ffffff0d;border-radius:10px;padding:8px;text-align:center;font-size:11.5px;color:var(--tx4,#bba792)}.scstats b{display:block;font-family:var(--serif);font-size:24px;color:var(--gold-hi)}
-.sctabs[data-main] button{font-size:12px;padding:9px 2px;position:relative}.sctabs[data-main] .bdg{position:absolute;top:-7px;right:-3px;margin:0;font-size:11px;padding:0 6px}#scBody label.btn{display:grid;place-items:center;cursor:pointer}
+.sctabs[data-main]{grid-template-columns:repeat(5,1fr)}.sctabs[data-main] button{font-size:11.5px;padding:6px 2px 7px;position:relative;line-height:1.2}.sctabs[data-main] .sci{display:block;font-size:17px;line-height:1.3;font-weight:700;color:var(--gold-hi)}
+.sctabs .bdg{position:absolute;top:-7px;right:-3px;margin:0;font-size:11px;padding:0 6px}.sctabs.two .bdg{position:static;margin-left:4px}
+.scav.sm{width:40px;height:40px}.scav.xs{width:30px;height:30px;font-size:11px}.schash{background:#c9a75e33;color:var(--gold-hi);font-family:var(--serif);font-size:22px}
+.sclink{background:none;border:0;color:var(--gold);font-size:13px;padding:6px 0;text-decoration:underline;cursor:pointer}
+.scwarn{display:block;width:100%;text-align:left;margin:10px 0 0;background:#a5261c33;border:1px solid #d0493d88;color:#ffd7d0;border-radius:10px;padding:10px 12px;font-size:13.5px}
+.scbanner{background:#c9a75e1f;border:1px solid #c9a75e55;border-radius:12px;padding:10px 12px;margin:10px auto 0;max-width:640px;width:100%;font-size:14px}.scbanner p{margin:0 0 8px}.scbanner p:last-child{margin:0}
+.sccomp{display:grid;grid-template-columns:auto 1fr;gap:10px;background:#ffffff0d;border:1px solid #c9a75e33;border-radius:14px;padding:12px}
+.sccomp textarea{width:100%;resize:none;font:inherit;font-size:16px;line-height:1.4;padding:10px 12px;border-radius:12px;border:1px solid #c9a75e55;background:#ffffff0a;color:var(--ivory);min-height:46px}
+.sccompb{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}.sccompb select{flex:1;min-width:0;font-size:13px;padding:8px;border-radius:9px;border:1px solid #c9a75e55;background:#ffffff0d;color:var(--ivory)}.sccompb select option{color:#1e1517}.sccompb .btn{min-height:38px;padding:0 16px;margin:0}.sccompb label{cursor:pointer}
+.scpprev{position:relative;margin-top:8px}.scpprev img{max-width:100%;max-height:240px;border-radius:10px;display:block}.scpprev button{position:absolute;top:6px;right:6px;background:#000a}
+.scpost{background:#ffffff0d;border:1px solid #c9a75e2a;border-radius:14px;margin-top:12px;overflow:hidden}
+.scpost header{display:flex;justify-content:space-between;align-items:center;padding:12px 12px 0}.scpa{display:flex;gap:10px;align-items:center;cursor:pointer;min-width:0}.scpa b{display:block;font-size:15px}.scpa small{color:var(--tx4,#bba792);font-size:12px}
+.scpx{padding:10px 14px 0;white-space:pre-wrap;word-wrap:break-word;font-size:15.5px;line-height:1.45}.scpx a,.rmmsgs a,.sccm a{color:var(--gold-hi)}
+.scpi{display:block;width:100%;max-height:520px;object-fit:cover;margin-top:10px;background:#0003}
+.scpst{display:flex;justify-content:space-between;padding:8px 14px 0;font-size:12.5px;color:var(--tx4,#bba792)}
+.scpact{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #c9a75e22;margin-top:8px}.scpact button{background:none;border:0;color:var(--tx1,#e2d2bd);padding:10px;font-size:14px;font-weight:600}.scpact button.on{color:var(--gold-hi)}
+.sccms{padding:0 12px}.sccm{display:flex;gap:8px;margin-top:8px}.sccm p{margin:0;background:#ffffff12;border-radius:12px;padding:7px 11px;font-size:14px;line-height:1.35;word-wrap:break-word}.sccm p b{display:block;font-size:12.5px;color:var(--gold);cursor:pointer}.sccm small{font-size:11.5px;color:var(--tx4,#bba792);margin-left:8px}.sccm small .sclink{font-size:11.5px;padding:0}
+.sccf{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:10px 12px 12px}.sccf input{min-width:0;font-size:15px;padding:8px 12px;border-radius:99px;border:1px solid #c9a75e44;background:#ffffff0a;color:var(--ivory)}
+.scroom .scrm{display:flex;gap:8px;align-items:flex-end;max-width:88%}.scroom .scrm p{max-width:none}.scroom .scrm.mine{align-self:flex-end}.scroom .scrm.mine p{background:#c9a75e33;border-radius:14px 14px 4px 14px}.scroom .scrm b{cursor:pointer}
+.scprof{text-align:center;display:grid;justify-items:center;gap:4px;margin-top:6px}.scprof h2{margin:6px 0 0}.scprof>small{color:var(--gold)}.scprof>p{margin:6px 0 0}.scpbtn{justify-content:center;flex-wrap:wrap;margin-top:8px}.scpbtn .scflag{font-size:13px;padding:6px 10px;margin:0}
+.rmh .scch{cursor:pointer}.scme{cursor:pointer}
+.scrc{font-size:30px!important;letter-spacing:.08em!important;word-break:break-all}
+.scrqs{margin:12px 0 0;border:1px solid #c9a75e55;border-radius:12px;padding:10px 12px}.scrqs summary{cursor:pointer;font-weight:600;color:var(--gold-hi)}
+.screps em{display:block;font-style:normal;margin-top:4px;padding:6px 8px;background:#ffffff0d;border-radius:6px;font-size:13px;color:var(--tx1,#e2d2bd)}#scBody label.btn{display:grid;place-items:center;cursor:pointer}
 .prow{display:grid;grid-template-columns:32px minmax(0,1fr) 40px;gap:8px;align-items:center}
 .prow .n{font-family:var(--serif);font-size:22px;color:var(--gold-hi);text-align:center}
 .prow button{border:1px solid #c9a75e44;background:none;color:var(--tx3,#cdb9a3);border-radius:10px;height:44px;font-size:18px}
@@ -636,6 +668,7 @@ html[data-th=clair] .rfi{--ivory:#fffdf8}
    <div class="jur" id="jur"></div></div>
    <div id="jurFiche" hidden></div>
   </section>
+  <section class="view" id="v-soc"><div class="soc" id="soc" aria-label="Communauté"></div></section>
   <section class="view" id="v-cod">
    <div id="codList">
     <div class="head"><h2>Codes</h2><p id="codIntro"></p></div>
@@ -673,11 +706,12 @@ html[data-th=clair] .rfi{--ivory:#fffdf8}
   </section>
  </main>
  <nav class="tabs" aria-label="Navigation">
-  <button class="tab on" data-v="lib"><svg class="i" viewBox="0 0 24 24"><path d="M5 4v16M9 4v16M13 5l4 15M3 20h18"/></svg>Bibliothèque</button>
+  <button class="tab on" data-v="lib"><svg class="i" viewBox="0 0 24 24"><path d="M5 4v16M9 4v16M13 5l4 15M3 20h18"/></svg><span class="tl">Bibliothèque</span><span class="ts">Biblio</span></button>
   <button class="tab" data-v="crs"><svg class="i" viewBox="0 0 24 24"><path d="M12 6c-2-1.6-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6-.1-8 1.5zM12 6v14"/></svg>Cours</button>
   <button class="tab" data-v="lex"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 9h18M7 13h8M7 16h5"/></svg>Lexique</button>
   <button class="tab" data-v="jur"><svg class="i" viewBox="0 0 24 24"><path d="M13 3l6 6M10.5 5.5l6 6M9 7l6 6M12 10L3.5 18.5a1.5 1.5 0 0 0 2 2L14 12M13 21h8"/></svg>Arrêts</button>
   <button class="tab" data-v="cod"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Codes</button>
+  <button class="tab" data-v="soc"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 13.8c2.6-.3 4.7 1.4 5.5 4.2"/></svg><span class="tl">Communauté</span><span class="ts sm">Communauté</span><i class="tbdg" id="socTabB" hidden></i></button>
   <button class="tab" data-v="cab"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M9 14l-2 7 5-2 5 2-2-7"/></svg>Cabinet</button>
  </nav>
 </div>
@@ -686,7 +720,6 @@ html[data-th=clair] .rfi{--ivory:#fffdf8}
 <div class="back" id="back"></div>
 <div class="notif" id="notif" role="status" aria-live="polite"></div>
 <div class="room" id="room" role="dialog" aria-modal="true" aria-label="Salle en ligne"></div>
-<div class="room soc" id="soc" role="dialog" aria-modal="true" aria-label="Communauté"></div>
 <div class="room" id="sync" role="dialog" aria-modal="true" aria-label="Continuer sur un autre appareil"></div>
 <div class="sheet dsh" id="dsheet" role="dialog" aria-modal="true" aria-label="Défi entre amis"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="tName">
@@ -2731,6 +2764,7 @@ function show(v){
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
   document.querySelectorAll('.tab').forEach(e=>{const on=e.dataset.v===v||(v==='bar'&&e.dataset.v==='crs');e.classList.toggle('on',on);e.setAttribute('aria-current',on?'page':'false')});
   $('main').scrollTop=0;snd('page');
+  try{socShown(v)}catch(e){}
 }
 document.querySelector('nav.tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(t)show(t.dataset.v)});
 /* fiche tome */
@@ -3253,222 +3287,428 @@ async function ntfToggle(){
     const c=citeDay();await r.showNotification('Notifications activées ✅',{body:'Mbolo ! Chaque jour : citation juridique, mot du jour et rappels. Pour commencer : « '+c[0]+' »',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'leks-hello'})}catch(e){}
   toast(bg?'Notifications quotidiennes activées':'Activées : les rappels s\'affichent aussi à chaque ouverture');
 }
-/* communauté : comptes, photo de profil, contacts, messages privés, personnes à proximité (serveur leks-push) */
+/* communauté : comptes, fil d'actualité, messages privés, salons, amis, personnes à proximité (serveur leks-push) */
 const SAPI=PUSH+'s/';
-const SOC={tok:(()=>{try{return localStorage.getItem('lk.soc')||''}catch(e){return ''}})(),me:null,tab:'conv',conv:[],req:0,unread:0,chat:null,msgs:[],mq:null,poll:null,open:false};
+const SOC={tok:(()=>{try{return localStorage.getItem('lk.soc')||''}catch(e){return ''}})(),me:null,tab:'fil',sub:'ct',conv:[],rqs:[],req:0,unread:0,unrq:0,modn:0,modAll:false,
+  scr:null,stack:[],msgs:[],mq:null,rmq:null,poll:null,open:false,feed:{l:[],next:'',ok:false},rcPend:''};
 try{SOC.me=JSON.parse(localStorage.getItem('lk.socme')||'null')}catch(e){}
 const socSave=()=>{try{SOC.tok?localStorage.setItem('lk.soc',SOC.tok):localStorage.removeItem('lk.soc');SOC.me?localStorage.setItem('lk.socme',JSON.stringify(SOC.me)):localStorage.removeItem('lk.socme')}catch(e){}};
 async function sapi(act,body){
   let r;try{r=await fetch(SAPI+act,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},SOC.tok?{Authorization:'Bearer '+SOC.tok}:{}),body:JSON.stringify(body||{})})}catch(e){throw new Error('Pas de connexion Internet.')}
   let j={};try{j=await r.json()}catch(e){}
-  if((r.status===401||(r.status===403&&/suspendu/.test(j.error||'')))&&SOC.tok&&act!=='login'&&act!=='erase'&&act!=='password'){SOC.tok='';SOC.me=null;socSave();if(SOC.open)socRender()}
+  if((r.status===401||(r.status===403&&/suspendu/.test(j.error||'')))&&SOC.tok&&!['login','erase','password','rcnew','recover'].includes(act)){socLoggedOut();if(SOC.open)socRender()}
   if(!r.ok)throw new Error(j.error||'Erreur du serveur.');
   if(j.me){SOC.me=j.me;socSave()}
   return j}
+function socLoggedOut(){SOC.tok='';SOC.me=null;SOC.conv=[];SOC.rqs=[];SOC.unread=SOC.req=SOC.unrq=SOC.modn=0;SOC.scr=null;SOC.stack=[];SOC.feed={l:[],next:'',ok:false};socSave();socStopLive();socBadge()}
 const SNIV=['L1','L2','L3','M1','M2','Doctorat','Professionnel','Autre'];
 const socName=u=>u.n||'@'+u.p;
-function socAv(u,big){const c=['#8a3a1f','#2f6a48','#1f5f8b','#6b2a4a','#74391b','#42362b'][parseInt(String(u.id||'0').slice(0,4),16)%6];
-  const ini=esc((u.n||u.p||'?').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase());
-  return u.ph?`<img class="scav${big?' big':''}" src="${SAPI}ph/${u.id}.jpg?v=${u.ph}" alt="" loading="lazy">`:`<span class="scav${big?' big':''}" style="background:${c}">${ini}</span>`}
-const socTime=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
-async function socTopic(id){const h=new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode('leks-dm:'+id)));return 'leksacademy/dm1/'+[...h.slice(0,12)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const socVb=v=>v?`<i class="scver" title="Compte vérifié : ${esc(v)}">✓</i>`:'';
+const socNm=u=>esc(socName(u))+socVb(u.v);
+function socAv(u,cls){const c=['#8a3a1f','#2f6a48','#1f5f8b','#6b2a4a','#74391b','#42362b'][parseInt(String(u.id||u.a||'0').slice(0,4),16)%6];
+  const ini=esc((u.n||u.an||u.p||u.ap||'?').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase()),id=u.id||u.a;
+  return u.ph?`<img class="scav ${cls||''}" src="${SAPI}ph/${id}.jpg?v=${u.ph}" alt="" loading="lazy">`:`<span class="scav ${cls||''}" style="background:${c}">${ini}</span>`}
+const socTime=t=>{const d=new Date(t),n=new Date(),s=(n-d)/1000;if(s<60)return 'à l’instant';if(s<3600)return 'il y a '+Math.floor(s/60)+' min';
+  return d.toDateString()===n.toDateString()?d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
+const socTxt=x=>esc(x).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener nofollow ugc">$1</a>');
+async function socTopic(k){const h=new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode(k)));return 'leksacademy/'+[...h.slice(0,12)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const dmTopic=id=>socTopic('leks-dm:'+id),chTopic=c=>socTopic('leks-ch:'+c);
+const socTotal=()=>SOC.unread+SOC.req+SOC.unrq;
 
-function openSoc(){closeTome();SOC.open=true;$('soc').classList.add('on');document.body.classList.add('rmopen');
-  if(location.hash==='#communaute')history.replaceState(null,'',location.pathname+location.search);
-  socRender();if(SOC.tok){socRefresh();socLive()}try{snd('page')}catch(e){}}
-function closeSoc(){SOC.open=false;SOC.chat=null;$('soc').classList.remove('on');document.body.classList.remove('rmopen');$('soc').innerHTML='';
-  clearInterval(SOC.poll);SOC.poll=null;if(SOC.mq){SOC.mq.close();SOC.mq=null}socBadge()}
-function socHead(t,back){return `<div class="rmh"><button class="cback" id="${back?'scBack':'scX'}">‹ ${back?'Retour':'Fermer'}</button><b>${t}</b><span></span></div>`}
+/* ---------- ouverture, navigation ---------- */
+function openSoc(){closeTome();if(location.hash==='#communaute')history.replaceState(null,'',location.pathname+location.search);show('soc')}
+/* appelé par show() à chaque changement d'onglet */
+function socShown(v){if(v==='soc'){if(SOC.open)return;SOC.open=true;socRender();if(SOC.tok){socRefresh();socLive()}}else if(SOC.open){SOC.open=false;socLeaveScr();socStopLive();socBadge()}}
+function closeSoc(){show('lib')}
+function socStopLive(){clearInterval(SOC.poll);SOC.poll=null;if(SOC.mq){SOC.mq.close();SOC.mq=null}if(SOC.rmq){SOC.rmq.close();SOC.rmq=null}}
+function socLeaveScr(){clearInterval(SOC.poll);SOC.poll=null;if(SOC.rmq){SOC.rmq.close();SOC.rmq=null}}
+function socGo(scr){socLeaveScr();if(SOC.scr)SOC.stack.push(SOC.scr);SOC.scr=scr;socRender()}
+function socBack(){socLeaveScr();SOC.scr=SOC.stack.pop()||null;socRender();if(!SOC.scr)socRefresh()}
+const socHead=(t,back)=>`<div class="rmh">${back?'<button class="cback" id="scBack">‹ Retour</button>':'<span></span>'}<b>${t}</b><span></span></div>`;
 
 function socRender(){
   const el=$('soc');if(!SOC.open)return;
   if(!SOC.tok||!SOC.me){el.innerHTML=socHead('Communauté')+socAuthHtml();return}
-  if(SOC.chat){socChatHtml();return}
-  const t=SOC.tab,tb=(k,n,b)=>`<button data-sct="${k}" class="${t===k?'on':''}">${n}${b?`<i class="bdg">${b}</i>`:''}</button>`;
-  el.innerHTML=socHead('Communauté')+`<div class="sctabs" data-main style="grid-template-columns:repeat(${SOC.me.adm?5:4},1fr)">${tb('conv','Discussions',SOC.unread)}${tb('ct','Contacts',SOC.req)}${tb('near',SOC.me.adm?'Proximité':'À proximité')}${tb('pr','Profil')}${SOC.me.adm?tb('mod','Modération',SOC.modn):''}</div><div class="rmbody" id="scBody"><p class="rmwait">Chargement…</p></div>`;
-  if(t==='mod'&&!SOC.me.adm)SOC.tab='conv';({conv:socConv,ct:socContacts,near:socNear,pr:socProfile,mod:socMod})[SOC.tab]();
+  if(SOC.rcPend)return socRcScreen();
+  const s=SOC.scr;
+  if(s){if(s.k==='chat')return socChatScreen();if(s.k==='room')return socRoomScreen();if(s.k==='prof')return socProfScreen();if(s.k==='post')return socPostScreen();if(s.k==='crop')return socCropScreen();if(s.k==='mod'){el.innerHTML=socHead('Modération',1)+'<div class="rmbody" id="scBody"></div>';return socMod()}}
+  const t=SOC.tab,tb=(k,n,b,ic)=>`<button data-sct="${k}" class="${t===k?'on':''}"><span class="sci">${ic}</span>${n}${b?`<i class="bdg">${b}</i>`:''}</button>`;
+  el.innerHTML=socHead('Communauté')+`<div class="sctabs" data-main>${tb('fil','Fil',0,'🏠')}${tb('msg','Messages',SOC.unread+SOC.unrq,'💬')}${tb('ch','Salons',0,'#')}${tb('amis','Amis',SOC.req,'👥')}${tb('pr','Profil',SOC.me.adm?SOC.modn:0,'👤')}</div><div class="rmbody" id="scBody"><p class="rmwait">Chargement…</p></div>`;
+  ({fil:socFeed,msg:socMsgTab,ch:socChans,amis:socAmis,pr:socProfile})[t]();
 }
+function socTabs(){const tabs=$('soc').querySelector('.sctabs[data-main]');if(!tabs)return;
+  const set=(k,n)=>{const b=tabs.querySelector(`[data-sct="${k}"]`);if(!b)return;let i=b.querySelector('.bdg');if(n){if(!i){i=document.createElement('i');i.className='bdg';b.appendChild(i)}i.textContent=n}else if(i)i.remove()};
+  set('msg',SOC.unread+SOC.unrq);set('amis',SOC.req);set('pr',SOC.me&&SOC.me.adm?SOC.modn:0)}
 
+/* ---------- connexion, inscription, mot de passe oublié ---------- */
 function socAuthHtml(){return `<div class="rmbody"><h2>La communauté Leks'Academy</h2>
-  <p class="lead">Créez votre compte pour ajouter des camarades, discuter en privé et découvrir les étudiants et juristes près de chez vous.</p>
+  <p class="lead">Publiez, commentez, discutez en privé ou dans les salons, et retrouvez les étudiants et juristes près de chez vous.</p>
   <div class="sctabs two"><button data-sca="up" class="on">Créer un compte</button><button data-sca="in">Se connecter</button></div>
   <form id="scAuth" data-m="up" autocomplete="on">
    <div class="dfield"><label for="scP">Pseudo</label><input id="scP" maxlength="20" autocomplete="username" autocapitalize="none" placeholder="ex. awa_ndiaye" required></div>
    <div class="dfield scup"><label for="scN">Nom affiché</label><input id="scN" maxlength="40" autocomplete="name" placeholder="ex. Awa Ndiaye"></div>
-   <div class="dfield"><label for="scW">Mot de passe</label><input id="scW" type="password" minlength="8" maxlength="200" autocomplete="new-password" placeholder="8 caractères au moins" required></div>
+   <div class="dfield screc" hidden><label for="scRC">Code de récupération</label><input id="scRC" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ex. K7M2-QX4P-…"></div>
+   <div class="dfield"><label for="scW" id="scWL">Mot de passe</label><input id="scW" type="password" minlength="8" maxlength="200" autocomplete="new-password" placeholder="8 caractères au moins" required></div>
    <div class="dfield scup"><label for="scL">Niveau</label><select id="scL"><option value="">Non précisé</option>${SNIV.map(x=>`<option>${x}</option>`).join('')}</select></div>
    <div class="dfield scup"><label for="scY">Pays</label><input id="scY" maxlength="30" placeholder="ex. Gabon"></div>
    <label class="scok scup"><input type="checkbox" id="scOk"> J'accepte les règles de la communauté : respect, pas de harcèlement, pas de contenu choquant, pas de données personnelles d'autrui. Un profil signalé par plusieurs membres est masqué.</label>
    <button class="btn" type="submit" id="scGo">Créer mon compte</button>
   </form>
-  <p class="dnote">Retenez bien votre mot de passe : il n'y a pas d'adresse e-mail, donc pas de réinitialisation. Il est conservé sous forme chiffrée (empreinte) sur le serveur. Les messages privés sont stockés sur le serveur Leks'Academy pour que vous les retrouviez sur tous vos appareils. Vous pouvez supprimer votre compte et vos données à tout moment.</p></div>`}
+  <button class="sclink" data-sca="rec" id="scForgot" hidden>Mot de passe oublié ?</button>
+  <p class="dnote" id="scRecNote" hidden>Saisissez le code de récupération que l'appli vous a donné à la création du compte. Si vous l'avez perdu, contactez l'administrateur de Leks'Academy : après vérification de votre identité, il peut vous remettre un code temporaire valable 24 heures.</p>
+  <p class="dnote">À l'inscription, l'appli vous donne un <b>code de récupération</b> : notez-le, il permet de choisir un nouveau mot de passe en cas d'oubli. Le mot de passe est conservé sous forme d'empreinte chiffrée. Les publications et messages sont stockés sur le serveur Leks'Academy. Vous pouvez supprimer votre compte et toutes vos données à tout moment.</p></div>`}
+function socAuthMode(m){const f=$('scAuth');if(!f)return;f.dataset.m=m;
+  document.querySelectorAll('#soc [data-sca]').forEach(x=>x.classList.toggle('on',x.dataset.sca===m||(m==='rec'&&x.dataset.sca==='in')));
+  f.querySelectorAll('.scup').forEach(x=>x.hidden=m!=='up');f.querySelectorAll('.screc').forEach(x=>x.hidden=m!=='rec');
+  $('scForgot').hidden=m!=='in';$('scRecNote').hidden=m!=='rec';
+  $('scGo').textContent={up:'Créer mon compte',in:'Se connecter',rec:'Choisir ce nouveau mot de passe'}[m];
+  $('scWL').textContent=m==='rec'?'Nouveau mot de passe':'Mot de passe';$('scW').autocomplete=m==='in'?'current-password':'new-password'}
+function socRcScreen(){const c=SOC.rcPend;
+  $('soc').innerHTML=socHead('Code de récupération')+`<div class="rmbody"><h2>Notez votre code de récupération</h2>
+   <p class="lead">Il vous permettra de choisir un nouveau mot de passe si vous l'oubliez. Gardez-le en lieu sûr (carnet, capture d'écran, message à vous-même) et ne le donnez à personne.</p>
+   <div class="rmcode"><small>Votre code</small><b class="scrc">${esc(c)}</b><div class="rmrow"><button class="btn line" id="scRcCopy">Copier</button><button class="btn line" id="scRcShare">Enregistrer…</button></div></div>
+   <label class="scok"><input type="checkbox" id="scRcOk"> J'ai noté ce code en lieu sûr. Il ne sera plus affiché.</label>
+   <button class="btn" id="scRcGo" disabled>Continuer</button></div>`}
 
-/* ---------- discussions ---------- */
-async function socRefresh(){if(!SOC.tok)return;try{const j=await sapi('poll');SOC.conv=j.conv;SOC.req=j.req;SOC.unread=j.unread;socBadge();
-  if(SOC.open&&!SOC.chat){socTabs();if(SOC.tab==='conv')socConvList()}}catch(e){}}
-function socTabs(){const tabs=$('soc').querySelector('.sctabs[data-main]');if(!tabs)return;tabs.querySelector('[data-sct="conv"]').innerHTML='Discussions'+(SOC.unread?`<i class="bdg">${SOC.unread}</i>`:'');tabs.querySelector('[data-sct="ct"]').innerHTML='Contacts'+(SOC.req?`<i class="bdg">${SOC.req}</i>`:'');const md=tabs.querySelector('[data-sct="mod"]');if(md)md.innerHTML='Modération'+(SOC.modn?`<i class="bdg">${SOC.modn}</i>`:'')}
-function socConv(){socConvList();socRefresh()}
-function socConvList(){const b=$('scBody');if(!b)return;
-  b.innerHTML=SOC.conv.length?`<ul class="sclist">${SOC.conv.map(c=>`<li data-chat="${c.id}">${socAv(c)}<span><b>${esc(socName(c))}</b><small>${c.me?'Vous : ':''}${esc(c.x)}</small></span><span class="scmeta"><small>${socTime(c.t)}</small>${c.k?`<i class="bdg">${c.k}</i>`:''}</span></li>`).join('')}</ul>`
-   :`<p class="rmwait">Aucune discussion pour le moment.</p><p class="dnote" style="text-align:center">Ajoutez des camarades dans l'onglet « Contacts » ou « À proximité ». Dès qu'ils acceptent, vous pouvez leur écrire.</p><button class="btn" data-sct="ct">Trouver des contacts</button>`}
+/* ---------- rafraîchissement ---------- */
+async function socRefresh(){if(!SOC.tok)return;try{const j=await sapi('poll');Object.assign(SOC,{conv:j.conv,rqs:j.rqs,req:j.req,unread:j.unread,unrq:j.unrq,modn:j.modn||0});socBadge();
+  if(SOC.open&&!SOC.scr&&!SOC.rcPend){socTabs();if(SOC.tab==='msg')socMsgList()}}catch(e){}}
 
-/* ---------- contacts ---------- */
-async function socContacts(){const b=$('scBody');
-  b.innerHTML=`<div class="dfield"><label for="scQ">Rechercher un pseudo</label><input id="scQ" maxlength="21" autocapitalize="none" autocomplete="off" placeholder="@pseudo"></div><div id="scRes"></div><div id="scCt"><p class="rmwait">Chargement…</p></div>
+/* ---------- fil d'actualité ---------- */
+async function socFeed(){const b=$('scBody'),m=SOC.me;
+  b.innerHTML=`<form class="sccomp" id="scComp">${socAv(m,'sm')}<div><textarea id="scPx" maxlength="2000" rows="2" placeholder="Quoi de neuf, ${esc((m.n||m.p).split(' ')[0])} ? Une question de droit, un conseil, une actualité…"></textarea>
+     <div id="scPprev"></div><div class="sccompb"><label class="scb" for="scPimg">📷 Photo</label><input type="file" id="scPimg" accept="image/*" hidden>
+     <select id="scPvis" aria-label="Visibilité"><option value="all">🌍 Tous les membres</option><option value="f">👥 Mes contacts</option></select><button class="btn" id="scPgo">Publier</button></div></div></form>
+   ${m.rc?'':'<button class="scwarn" data-sct="pr">⚠️ Créez votre code de récupération de mot de passe (Profil)</button>'}
+   <div id="scFeed">${SOC.feed.ok?socPosts(SOC.feed.l):'<p class="rmwait">Chargement du fil…</p>'}</div><div id="scMore"></div>`;
+  try{const j=await sapi('feed');SOC.feed={l:j.l,next:j.next,ok:true};socFeedDraw()}catch(e){const f=$('scFeed');if(f&&!SOC.feed.ok)f.innerHTML=`<p class="rmwait">${esc(e.message)}</p>`}}
+function socFeedDraw(){const f=$('scFeed');if(!f)return;
+  f.innerHTML=SOC.feed.l.length?socPosts(SOC.feed.l):'<p class="rmwait">Le fil est vide. Soyez le premier à publier !</p>';
+  $('scMore').innerHTML=SOC.feed.next?'<button class="btn line" id="scMoreB">Voir plus de publications</button>':''}
+const socPosts=L=>L.map(p=>socPost(p)).join('');
+function socPost(p,full){const me=SOC.me,can=p.a.id===me.id||me.adm;
+  return `<article class="scpost" data-k="${p.k}">
+   <header><span class="scpa" data-prof="${p.a.id}">${socAv(p.a)}<span><b>${socNm(p.a)}</b><small>${socTime(p.t)} · ${p.vis==='f'?'👥 Contacts':'🌍 Public'}</small></span></span><button class="scb" data-pmenu="1" aria-label="Options">⋯</button></header>
+   ${p.x?`<div class="scpx">${socTxt(p.x)}</div>`:''}${p.img?`<img class="scpi" src="${SAPI}pi/${p.k}.jpg" alt="" loading="lazy">`:''}
+   ${p.nl||p.nc?`<div class="scpst"><span>${p.nl?'👍 '+p.nl:''}</span><span>${p.nc?p.nc+' commentaire'+(p.nc>1?'s':''):''}</span></div>`:''}
+   <div class="scpact"><button data-like="1" class="${p.lk?'on':''}">👍 J'aime</button><button data-cfocus="1">💬 Commenter</button></div>
+   <div class="sccms">${!full&&p.nc>p.cm.length?`<button class="sclink" data-allcm="1">Voir les ${p.nc} commentaires</button>`:''}
+    ${p.cm.map(c=>`<div class="sccm" data-ci="${c.i}"><span data-prof="${c.a.id}">${socAv(c.a,'xs')}</span><div><p><b data-prof="${c.a.id}">${socNm(c.a)}</b>${socTxt(c.x)}</p><small>${socTime(c.t)}${c.a.id===me.id||can?' · <button class="sclink" data-delcm="1">Supprimer</button>':''}</small></div></div>`).join('')}</div>
+   <form class="sccf">${socAv(me,'xs')}<input maxlength="600" placeholder="Écrire un commentaire…" enterkeyhint="send"><button class="scb ok" aria-label="Envoyer">➤</button></form></article>`}
+function socPostUpd(p){SOC.feed.l=SOC.feed.l.map(x=>x.k===p.k?p:x);document.querySelectorAll(`#soc .scpost[data-k="${p.k}"]`).forEach(a=>{a.outerHTML=socPost(p,SOC.scr&&SOC.scr.k==='post')});
+  if(SOC.scr&&SOC.scr.k==='prof'&&SOC.scr.posts)SOC.scr.posts=SOC.scr.posts.map(x=>x.k===p.k?p:x)}
+const socFindPost=k=>SOC.feed.l.find(x=>x.k===k)||(SOC.scr&&SOC.scr.posts||[]).find(x=>x.k===k)||(SOC.scr&&SOC.scr.p&&SOC.scr.p.k===k?SOC.scr.p:null);
+async function socImg(f,max,lim){const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=URL.createObjectURL(f)});
+  const r=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*r);c.height=Math.round(img.naturalHeight*r);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);
+  let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>lim&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}if(d.length>lim)throw new Error('Image trop lourde');return d}
+async function socPublish(){const x=$('scPx').value.trim(),img=SOC.pimg||null;if(!x&&!img){toast('Écrivez quelque chose ou ajoutez une photo');return}
+  const btn=$('scPgo');btn.disabled=true;
+  try{const j=await sapi('post',{x,img,vis:$('scPvis').value});SOC.pimg=null;$('scPx').value='';$('scPprev').innerHTML='';SOC.feed.l.unshift(j.p);socFeedDraw();toast('Publié')}
+  catch(e){toast(e.message)}finally{btn.disabled=false}}
+async function socPostMenu(k){const p=socFindPost(k);if(!p)return;const me=SOC.me;
+  if(p.a.id===me.id||me.adm){if(!confirm(p.a.id===me.id?'Supprimer cette publication ?':'Supprimer cette publication (modération) ?'))return;
+    try{await sapi('delpost',{k});SOC.feed.l=SOC.feed.l.filter(x=>x.k!==k);document.querySelectorAll(`#soc .scpost[data-k="${k}"]`).forEach(a=>a.remove());toast('Publication supprimée');if(SOC.scr&&SOC.scr.k==='post')socBack()}catch(e){toast(e.message)}return}
+  const why=prompt('Signaler cette publication de '+socName(p.a)+'. Pourquoi ?');if(why===null)return;
+  try{await sapi('report',{id:p.a.id,why,ctx:'Publication : '+(p.x||'(photo)').slice(0,250)});toast('Signalement envoyé, merci')}catch(e){toast(e.message)}}
+function socPostScreen(){const s=SOC.scr;
+  $('soc').innerHTML=socHead('Publication',1)+`<div class="rmbody" id="scBody">${s.p?socPost(s.p,1):'<p class="rmwait">Chargement…</p>'}</div>`;
+  if(!s.p)sapi('post1',{k:s.key}).then(j=>{s.p=j.p;if(SOC.scr===s)socPostScreen()}).catch(e=>{const b=$('scBody');if(b)b.innerHTML=`<p class="rmwait">${esc(e.message)}</p>`})}
+
+/* ---------- messages privés ---------- */
+async function socMsgTab(){const b=$('scBody');
+  b.innerHTML=`<div class="dfield"><label for="scQ">Nouveau message</label><input id="scQ" data-for="dm" maxlength="21" autocapitalize="none" autocomplete="off" placeholder="Écrire à… (pseudo)"></div><div id="scRes"></div><div id="scML"></div>`;
+  socMsgList();socRefresh()}
+function socMsgList(){const b=$('scML');if(!b)return;
+  const row=c=>`<li data-chat="${c.id}">${socAv(c)}<span><b>${socNm(c)}</b><small>${c.me?'Vous : ':''}${esc(c.x)}</small></span><span class="scmeta"><small>${socTime(c.t)}</small>${c.k?`<i class="bdg">${c.k}</i>`:''}</span></li>`;
+  b.innerHTML=(SOC.rqs.length?`<details class="scrqs"${SOC.rqOpen?' open':''}><summary>Demandes de messages <i class="bdg">${SOC.rqs.length}</i></summary><p class="dnote">Des membres qui ne sont pas dans vos contacts vous ont écrit. Ils ne savent pas si vous avez lu leur message tant que vous ne répondez pas.</p><ul class="sclist">${SOC.rqs.map(row).join('')}</ul></details>`:'')
+   +(SOC.conv.length?`<ul class="sclist">${SOC.conv.map(row).join('')}</ul>`:`<p class="rmwait">Aucune discussion pour le moment.</p><p class="dnote" style="text-align:center">Cherchez un pseudo ci-dessus, ou ouvrez le profil d'un membre depuis le fil, un salon ou « Amis ».</p>`)}
+async function socOpenChat(id){let u=SOC.conv.find(c=>c.id===id)||SOC.rqs.find(c=>c.id===id);
+  if(!u){try{u=(await sapi('user',{id})).u}catch(e){toast(e.message);return}}
+  SOC.msgs=[];socGo({k:'chat',u:Object.assign({},u)})}
+function socChatScreen(){const u=SOC.scr.u,rq=SOC.rqs.some(c=>c.id===u.id),pend=!u.fr&&!rq&&u.pend&&!u.ok;
+  $('soc').innerHTML=`<div class="rmh"><button class="cback" id="scBack">‹ Retour</button><b class="scch" data-prof="${u.id}">${socAv(u)} ${socNm(u)}</b><span><button class="scb" data-umenu="${u.id}">⋯</button></span></div>
+   ${rq?`<div class="scbanner"><p><b>${socNm(u)}</b> n'est pas dans vos contacts et vous a écrit.</p><div class="scbtns"><button class="scb ok" data-rq="accept">Accepter</button><button class="scb" data-rq="delete">Supprimer</button><button class="scb warn" data-rq="block">Bloquer</button></div></div>`:''}
+   ${pend?`<div class="scbanner"><p>Votre message est arrivé dans ses <b>demandes de messages</b>. Vous pourrez continuer dès qu'il ou elle répond (3 messages au plus d'ici là).</p></div>`:''}
+   <div class="rmbody rmchat" style="padding-bottom:0"><div class="rmmsgs" id="scMsgs"><p class="sys">Chargement…</p></div>
+   <form class="rmform" id="scF" style="padding-bottom:max(12px,env(safe-area-inset-bottom))"><input id="scT" maxlength="1000" autocomplete="off" placeholder="Votre message" enterkeyhint="send"><button class="btn" aria-label="Envoyer">➤</button></form></div>`;
+  if(SOC.msgs.length)socMsgsHtml();socLoadMsgs();clearInterval(SOC.poll);SOC.poll=setInterval(()=>{if(!document.hidden)socLoadMsgs()},15000)}
+function socMsgsHtml(){const b=$('scMsgs');if(!b)return;const me=SOC.me.id,end=b.scrollHeight-b.scrollTop-b.clientHeight<80;
+  b.innerHTML=SOC.msgs.length?SOC.msgs.map(m=>`<p class="${m.f===me?'mine':''}">${socTxt(m.x)}<small class="sct">${socTime(m.t)}</small></p>`).join(''):'<p class="sys">Écrivez le premier message. Restez courtois : le bouton ⋯ permet de bloquer ou signaler.</p>';
+  if(end||!b.dataset.s){b.scrollTop=b.scrollHeight;b.dataset.s=1}}
+async function socLoadMsgs(){const s=SOC.scr;if(!s||s.k!=='chat')return;const u=s.u,since=SOC.msgs.length?SOC.msgs[SOC.msgs.length-1].t:0;
+  try{const j=await sapi('msgs',{with:u.id,since});if(SOC.scr!==s)return;const ids=new Set(SOC.msgs.map(m=>m.i));const add=j.l.filter(m=>!ids.has(m.i));
+    if(add.length||!SOC.msgs.length){SOC.msgs=SOC.msgs.concat(add);socMsgsHtml();if(add.some(m=>m.f!==SOC.me.id)&&since)try{snd('page')}catch(e){}}}catch(e){const b=$('scMsgs');if(b&&!SOC.msgs.length)b.innerHTML=`<p class="sys">${esc(e.message)}</p>`}}
+async function socSend(){const i=$('scT'),x=i.value.trim(),s=SOC.scr;if(!x||!s)return;i.value='';
+  if(s.k==='room')return socRoomSend(x,i);
+  try{const j=await sapi('send',{to:s.u.id,x});SOC.msgs.push(j.m);socMsgsHtml();
+    const wasRq=SOC.rqs.some(c=>c.id===s.u.id);if(wasRq){SOC.rqs=SOC.rqs.filter(c=>c.id!==s.u.id);socChatScreen()}
+    if(SOC.mq&&SOC.mq.ok)SOC.mq.pub(await dmTopic(s.u.id),te.encode('1'));socRefresh()}
+  catch(e){i.value=x;toast(e.message)}}
+
+/* ---------- salons ---------- */
+async function socChans(){const b=$('scBody');b.innerHTML='<p class="rmwait">Chargement des salons…</p>';
+  try{const j=await sapi('chans');SOC.chans=j.l;b.innerHTML=`<p class="dnote" style="margin-top:0">Discussions ouvertes à tous les membres. Restez courtois et ne partagez pas de données personnelles.</p><ul class="sclist">${j.l.map(c=>`<li data-room="${c.c}"><span class="scav schash">#</span><span><b>${esc(c.n)}</b><small>${c.x?esc(c.x):esc(c.d)}</small></span><span class="scmeta"><small>${c.t?socTime(c.t):''}</small></span></li>`).join('')}</ul>`}
+  catch(e){b.innerHTML=`<p class="rmwait">${esc(e.message)}</p>`}}
+function socRoomScreen(){const s=SOC.scr;
+  $('soc').innerHTML=`<div class="rmh"><button class="cback" id="scBack">‹ Retour</button><b># ${esc(s.n)}</b><span></span></div>
+   <div class="rmbody rmchat" style="padding-bottom:0"><div class="rmmsgs scroom" id="scMsgs"><p class="sys">Chargement…</p></div>
+   <form class="rmform" id="scF" style="padding-bottom:max(12px,env(safe-area-inset-bottom))"><input id="scT" maxlength="800" autocomplete="off" placeholder="Message dans # ${esc(s.n)}" enterkeyhint="send"><button class="btn" aria-label="Envoyer">➤</button></form></div>`;
+  s.l=s.l||[];socRoomDraw();socRoomLoad();clearInterval(SOC.poll);SOC.poll=setInterval(()=>{if(!document.hidden)socRoomLoad()},8000);
+  chTopic(s.c).then(t=>{if(SOC.scr!==s)return;s.topic=t;let k=0;const go=()=>{const mq=mqConnect(BROKERS[k%BROKERS.length],'lkr'+Math.random().toString(36).slice(2,10),()=>{if(SOC.scr===s)socRoomLoad()},st=>{if((st==='fail'||st==='down')&&SOC.rmq===mq&&SOC.scr===s){SOC.rmq=null;k++;if(k<4)setTimeout(()=>{if(SOC.scr===s&&!SOC.rmq)go()},2000)}});SOC.rmq=mq;mq.sub(t)};go()})}
+function socRoomDraw(){const b=$('scMsgs'),s=SOC.scr;if(!b||!s)return;const me=SOC.me.id,end=b.scrollHeight-b.scrollTop-b.clientHeight<80;
+  b.innerHTML=s.l.length?s.l.map(m=>`<div class="scrm${m.a===me?' mine':''}" data-mid="${m.i}">${m.a===me?'':`<span data-prof="${m.a}">${socAv(m,'xs')}</span>`}<p>${m.a===me?'':`<b data-prof="${m.a}">${esc(m.an||'@'+m.ap)}${socVb(m.v)}</b>`}${socTxt(m.x)}<small class="sct">${socTime(m.t)}</small></p></div>`).join(''):'<p class="sys">Aucun message. Lancez la discussion !</p>';
+  if(end||!b.dataset.s){b.scrollTop=b.scrollHeight;b.dataset.s=1}}
+async function socRoomLoad(){const s=SOC.scr;if(!s||s.k!=='room')return;const since=s.l.length?s.l[s.l.length-1].t:0;
+  try{const j=await sapi('chmsgs',{c:s.c,since});if(SOC.scr!==s)return;const ids=new Set(s.l.map(m=>m.i)),add=j.l.filter(m=>!ids.has(m.i));if(add.length||!since){s.l=s.l.concat(add);socRoomDraw()}}catch(e){}}
+async function socRoomSend(x,i){const s=SOC.scr;try{const j=await sapi('chsend',{c:s.c,x});s.l.push(j.m);socRoomDraw();if(SOC.rmq&&SOC.rmq.ok&&s.topic)SOC.rmq.pub(s.topic,te.encode('1'))}catch(e){i.value=x;toast(e.message)}}
+async function socRoomMsg(id){const s=SOC.scr,m=s&&s.l.find(x=>x.i===id);if(!m)return;const me=SOC.me;
+  if(m.a===me.id||me.adm){if(!confirm(m.a===me.id?'Supprimer votre message ?':'Supprimer ce message (modération) ?'))return;try{await sapi('chdel',{c:s.c,i:id});s.l=s.l.filter(x=>x.i!==id);socRoomDraw()}catch(e){toast(e.message)}return}
+  const why=prompt('Signaler ce message de '+(m.an||'@'+m.ap)+' ? Pourquoi ?');if(why===null)return;
+  try{await sapi('report',{id:m.a,why,ctx:'Salon #'+s.c+' : '+m.x.slice(0,250)});toast('Signalement envoyé, merci')}catch(e){toast(e.message)}}
+
+/* ---------- amis : contacts et proximité ---------- */
+function socAmis(){const b=$('scBody');
+  b.innerHTML=`<div class="sctabs two" style="margin:0 0 6px"><button data-sub="ct" class="${SOC.sub==='ct'?'on':''}">Contacts${SOC.req?` <i class="bdg">${SOC.req}</i>`:''}</button><button data-sub="near" class="${SOC.sub==='near'?'on':''}">À proximité</button></div><div id="scSub"></div>`;
+  (SOC.sub==='near'?socNear:socContacts)()}
+const socRow=(u,btns,sub)=>`<li data-uid="${u.id}"><span data-prof="${u.id}">${socAv(u)}</span><span data-prof="${u.id}"><b>${socNm(u)}</b><small>${sub!=null?sub:'@'+esc(u.p)+(u.niv?' · '+esc(u.niv):'')+(u.pays?' · '+esc(u.pays):'')}</small></span><span class="scbtns">${btns}</span></li>`;
+async function socContacts(){const b=$('scSub');
+  b.innerHTML=`<div class="dfield"><label for="scQ">Rechercher un membre</label><input id="scQ" data-for="ct" maxlength="21" autocapitalize="none" autocomplete="off" placeholder="@pseudo"></div><div id="scRes"></div><div id="scCt"><p class="rmwait">Chargement…</p></div>
    <div class="rmcode" style="margin-top:18px"><small>Votre pseudo</small><b style="font-size:26px;letter-spacing:.04em">@${esc(SOC.me.p)}</b><button class="btn line" id="scShare">Inviter un ami</button></div>`;
-  try{const j=await sapi('contacts');const row=(u,btns)=>`<li data-uid="${u.id}">${socAv(u)}<span><b>${esc(socName(u))}</b><small>@${esc(u.p)}${u.niv?' · '+esc(u.niv):''}${u.pays?' · '+esc(u.pays):''}</small></span><span class="scbtns">${btns}</span></li>`;
+  try{const j=await sapi('contacts');
     const sec=(t,L,f)=>L.length?`<h3 class="rmt">${t}</h3><ul class="sclist">${L.map(f).join('')}</ul>`:'';
-    $('scCt').innerHTML=(sec('Demandes reçues',j.i,u=>row(u,`<button class="scb ok" data-ca="accept">Accepter</button><button class="scb" data-ca="refuse">Refuser</button>`))
-     +sec('Mes contacts',j.f,u=>row(u,`<button class="scb ok" data-chat="${u.id}">Écrire</button><button class="scb" data-menu="1">⋯</button>`))
-     +sec('Demandes envoyées',j.o,u=>row(u,`<button class="scb" data-ca="cancel">Annuler</button>`))
-     +sec('Profils bloqués',j.b,u=>row(u,`<button class="scb" data-ca="unblock">Débloquer</button>`)))||'<p class="rmwait">Pas encore de contact. Cherchez un pseudo ci-dessus ou allez dans « À proximité ».</p>';
+    $('scCt').innerHTML=(sec('Demandes d\'ajout reçues',j.i,u=>socRow(u,`<button class="scb ok" data-ca="accept">Accepter</button><button class="scb" data-ca="refuse">Refuser</button>`))
+     +sec('Mes contacts',j.f,u=>socRow(u,`<button class="scb ok" data-chat="${u.id}">Écrire</button>`))
+     +sec('Demandes envoyées',j.o,u=>socRow(u,`<button class="scb" data-ca="cancel">Annuler</button>`))
+     +sec('Profils bloqués',j.b,u=>socRow(u,`<button class="scb" data-ca="unblock">Débloquer</button>`)))||'<p class="rmwait">Pas encore de contact. Cherchez un pseudo ci-dessus ou regardez « À proximité ».</p>';
     SOC.req=j.i.length;socBadge();socTabs()}catch(e){$('scCt').innerHTML=`<p class="rmwait">${esc(e.message)}</p>`}}
 let scQT=null;
-async function socSearch(q){const r=$('scRes');if(!r)return;q=q.trim().replace(/^@/,'').toLowerCase();if(q.length<2){r.innerHTML='';return}
-  try{const j=await sapi('search',{q});if(!$('scRes'))return;r.innerHTML=j.r.length?`<ul class="sclist">${j.r.map(u=>`<li data-uid="${u.id}">${socAv(u)}<span><b>${esc(socName(u))}</b><small>@${esc(u.p)}${u.niv?' · '+esc(u.niv):''}</small></span><span class="scbtns"><button class="scb ok" data-ca="ask">Ajouter</button></span></li>`).join('')}</ul>`:'<p class="dnote">Aucun pseudo ne commence ainsi.</p>'}catch(e){r.innerHTML=`<p class="dnote">${esc(e.message)}</p>`}}
-
-/* ---------- à proximité ---------- */
-async function socNear(){const b=$('scBody'),me=SOC.me;
+async function socSearch(inp){const r=$('scRes');if(!r)return;const q=inp.value.trim().replace(/^@/,'').toLowerCase(),dm=inp.dataset.for==='dm';if(q.length<2){r.innerHTML='';return}
+  try{const j=await sapi('search',{q});if(!$('scRes'))return;r.innerHTML=j.r.length?`<ul class="sclist">${j.r.map(u=>socRow(u,dm?`<button class="scb ok" data-chat="${u.id}">Écrire</button>`:`<button class="scb ok" data-ca="ask">Ajouter</button><button class="scb" data-chat="${u.id}">Écrire</button>`)).join('')}</ul>`:'<p class="dnote">Aucun pseudo ne commence ainsi.</p>'}catch(e){r.innerHTML=`<p class="dnote">${esc(e.message)}</p>`}}
+async function socNear(){const b=$('scSub'),me=SOC.me;
   if(!me.vis){b.innerHTML=`<h2>Qui étudie près de vous ?</h2><p class="lead">Rendez-vous visible pour voir les membres situés à moins de 30 km, et être vu d'eux.</p>
-   <ul class="scinfo"><li>Désactivé par défaut. Vous pouvez le couper à tout moment.</li><li>Votre position exacte n'est jamais enregistrée ni montrée : seule une zone d'environ 1 km est gardée, pendant 24 heures au plus.</li><li>Les autres voient seulement une distance arrondie (« moins de 2 km », « environ 5 km »…), jamais votre adresse.</li><li>Pour discuter, il faut que vous acceptiez sa demande de contact.</li></ul>
+   <ul class="scinfo"><li>Désactivé par défaut. Vous pouvez le couper à tout moment.</li><li>Votre position exacte n'est jamais enregistrée ni montrée : seule une zone d'environ 1 km est gardée, pendant 24 heures au plus.</li><li>Les autres voient seulement une distance arrondie (« moins de 2 km », « environ 5 km »…), jamais votre adresse.</li></ul>
    <button class="btn" id="scVis">Me rendre visible à proximité</button>`;return}
   b.innerHTML='<p class="rmwait">Recherche des membres proches…</p>';
   try{const j=await sapi('near');const L=j.r;
-    b.innerHTML=(L.length?`<ul class="sclist">${L.map(u=>`<li data-uid="${u.id}">${socAv(u)}<span><b>${esc(socName(u))}</b><small>${esc(u.dt)}${u.niv?' · '+esc(u.niv):''}${u.b?' · '+esc(u.b):''}</small></span><span class="scbtns">${u.st==='f'?`<button class="scb ok" data-chat="${u.id}">Écrire</button>`:u.st==='o'?'<small>Demande envoyée</small>':u.st==='i'?'<button class="scb ok" data-ca="accept">Accepter</button>':'<button class="scb ok" data-ca="ask">Ajouter</button>'}<button class="scb" data-menu="1">⋯</button></span></li>`).join('')}</ul>`
+    b.innerHTML=(L.length?`<ul class="sclist">${L.map(u=>socRow(u,(u.st==='f'?'':u.st==='o'?'<small>Demande envoyée</small>':u.st==='i'?'<button class="scb ok" data-ca="accept">Accepter</button>':'<button class="scb ok" data-ca="ask">Ajouter</button>')+`<button class="scb" data-chat="${u.id}">Écrire</button>`,esc(u.dt)+(u.niv?' · '+esc(u.niv):'')+(u.b?' · '+esc(u.b):''))).join('')}</ul>`
       :'<p class="rmwait">Personne de visible autour de vous pour l\'instant. Revenez plus tard, ou invitez vos camarades.</p>')
       +`<div class="rmrow" style="margin-top:16px"><button class="btn line" id="scVis">Actualiser ma zone</button><button class="btn line" id="scHide">Ne plus être visible</button></div>`}
   catch(e){b.innerHTML=`<p class="rmwait">${esc(e.message)}</p><button class="btn line" id="scVis">Réessayer</button>`}}
 function socGeo(){if(!('geolocation' in navigator)){toast('Localisation indisponible sur cet appareil');return}
   toast('Recherche de votre zone…');
-  navigator.geolocation.getCurrentPosition(async p=>{try{await sapi('geo',{lat:p.coords.latitude,lon:p.coords.longitude});socNear()}catch(e){toast(e.message)}},
+  navigator.geolocation.getCurrentPosition(async p=>{try{await sapi('geo',{lat:p.coords.latitude,lon:p.coords.longitude});SOC.sub='near';if(!SOC.scr&&SOC.tab==='amis')socAmis()}catch(e){toast(e.message)}},
     e=>toast(e.code===1?'Localisation refusée : autorisez-la dans les réglages du téléphone':'Position introuvable, réessayez'),{enableHighAccuracy:false,timeout:15000,maximumAge:600000})}
 
-/* ---------- profil ---------- */
+/* ---------- page de profil d'un membre ---------- */
+async function socProfScreen(){const s=SOC.scr,u=s.u;
+  $('soc').innerHTML=socHead(u?esc(socName(u)):'Profil',1)+`<div class="rmbody" id="scBody">${u?socProfHead(u):'<p class="rmwait">Chargement…</p>'}<div id="scFeed">${s.posts?socPosts(s.posts)||'<p class="dnote" style="text-align:center">Aucune publication visible.</p>':''}</div></div>`;
+  if(!s.loaded){s.loaded=1;try{const [a,f]=await Promise.all([sapi('user',{id:s.id}),sapi('feed',{who:s.id})]);s.u=a.u;s.posts=f.l;if(SOC.scr===s)socProfScreen()}catch(e){const b=$('scBody');if(b&&SOC.scr===s)b.innerHTML=`<p class="rmwait">${esc(e.message)}</p>`}}}
+function socProfHead(u){const st=u.st;
+  const rel=st==='me'?'<button class="btn line" data-sct="pr">Modifier mon profil</button>':
+    `<div class="scbtns scpbtn">${st==='f'?'<span class="scflag ok">✓ Contact</span>':st==='o'?'<button class="scb" data-ca="cancel">Demande envoyée · annuler</button>':st==='i'?'<button class="scb ok" data-ca="accept">Accepter sa demande</button>':st==='b'?'<button class="scb" data-ca="unblock">Débloquer</button>':'<button class="scb ok" data-ca="ask">➕ Ajouter</button>'}
+     ${st==='b'?'':`<button class="scb ok" data-chat="${u.id}">💬 Écrire</button>`}<button class="scb" data-umenu="${u.id}">⋯</button></div>`;
+  return `<div class="scprof" data-uid="${u.id}">${socAv(u,'big')}<h2>${socNm(u)}</h2><small>@${esc(u.p)}</small>${u.v?`<span class="scverl">✓ Compte vérifié · ${esc(u.v)}${u.vo?' · '+esc(u.vo):''}</span>`:''}${u.b?`<p>${esc(u.b)}</p>`:''}
+   <p class="dnote">${[u.niv,u.pays].filter(Boolean).map(esc).join(' · ')}${u.niv||u.pays?' · ':''}membre depuis ${new Date(u.since).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})} · ${u.nf} contact${u.nf>1?'s':''}</p>${rel}</div><h3 class="rmt">Publications</h3>`}
+async function socUserMenu(id){const s=SOC.scr,u=(s&&s.u&&s.u.id===id&&s.u)||SOC.conv.find(c=>c.id===id)||{id,p:'',n:''};
+  const fr=u.st==='f'||u.fr;
+  const ch=prompt(`${socName(u)||'Ce membre'} :\n${fr?'1 = retirer des contacts\n':''}2 = bloquer\n3 = signaler un comportement\n(tapez le numéro)`);
+  try{if(ch==='1'&&fr&&confirm('Retirer ce contact ?')){await sapi('contact',{id,act:'remove'});toast('Contact retiré')}
+    else if(ch==='2'&&confirm('Bloquer ce membre ? Il ne pourra plus vous écrire, ni voir vos publications.')){await sapi('contact',{id,act:'block'});toast('Membre bloqué');SOC.feed.ok=false;SOC.scr=null;SOC.stack=[];SOC.tab='fil'}
+    else if(ch==='3'){const why=prompt('Décrivez brièvement le problème :');if(why===null)return;await sapi('report',{id,why});toast('Signalement envoyé, merci');return}
+    else return;
+    if(SOC.scr&&SOC.scr.k==='prof'){SOC.scr.loaded=0;SOC.scr.u=null}socRefresh();socRender()}catch(e){toast(e.message)}}
+
+/* ---------- mon profil ---------- */
 function socProfile(){const m=SOC.me,b=$('scBody');
-  b.innerHTML=`<div class="scme">${socAv(m,1)}<div><b>${esc(socName(m))}</b><small>@${esc(m.p)}</small></div></div>
+  b.innerHTML=`${m.adm?`<button class="btn" data-mod="1" style="margin-bottom:12px">🛡️ Ouvrir la modération${SOC.modn?` <i class="bdg">${SOC.modn}</i>`:''}</button>`:''}
+   ${m.rc?'':'<div class="scbanner"><p>⚠️ <b>Vous n\'avez pas encore de code de récupération.</b> Sans lui, un mot de passe oublié ne peut pas être réinitialisé. Créez-le ci-dessous (« Code de récupération »).</p></div>'}
+   <div class="scme" data-prof="${m.id}">${socAv(m,'big')}<div><b>${socNm(m)}</b><small>@${esc(m.p)} · voir mon profil public</small></div></div>
    <div class="rmrow"><label class="btn line" for="scPh">${m.ph?'Changer la photo':'Ajouter une photo'}</label>${m.ph?'<button class="btn line" id="scPhDel">Retirer la photo</button>':''}</div><input type="file" id="scPh" accept="image/*" hidden>
    <div class="dfield"><label for="scN">Nom affiché</label><input id="scN" maxlength="40" value="${esc(m.n)}"></div>
    <div class="dfield"><label for="scB">Présentation</label><input id="scB" maxlength="160" value="${esc(m.b)}" placeholder="ex. Étudiante en L3 droit des affaires à l'UOB"></div>
    <div class="dfield"><label for="scL">Niveau</label><select id="scL"><option value="">Non précisé</option>${SNIV.map(x=>`<option${x===m.niv?' selected':''}>${x}</option>`).join('')}</select></div>
    <div class="dfield"><label for="scY">Pays</label><input id="scY" maxlength="30" value="${esc(m.pays)}"></div>
    <button class="btn" id="scSave">Enregistrer le profil</button>
-   <h3 class="rmt">Compte</h3>
-   <p class="dnote">À proximité : ${m.vis?'<b>visible</b>':'non visible'}. Votre profil (photo, nom, présentation, niveau, pays) est visible des membres qui vous trouvent par la recherche ou à proximité.</p>
+   <h3 class="rmt">Vérification du compte</h3>${socVerHtml(m)}
+   <h3 class="rmt">Compte et sécurité</h3>
+   <p class="dnote">À proximité : ${m.vis?'<b>visible</b>':'non visible'}. Votre profil (photo, nom, présentation, niveau, pays) et vos publications publiques sont visibles des autres membres.</p>
+   <details class="scdet"${m.rc?'':' open'}><summary>Code de récupération ${m.rc?'✓':'⚠️'}</summary><p class="dnote">${m.rc?'Un code est enregistré. En créer un nouveau rend l\'ancien inutilisable.':'Indispensable pour retrouver l\'accès en cas d\'oubli du mot de passe.'}</p><div class="dfield"><label for="scRW">Votre mot de passe</label><input id="scRW" type="password" autocomplete="current-password"></div><button class="btn line" id="scRcNew">${m.rc?'Créer un nouveau code':'Créer mon code de récupération'}</button></details>
    <details class="scdet"><summary>Changer de mot de passe</summary><div class="dfield"><label for="scO">Mot de passe actuel</label><input id="scO" type="password" autocomplete="current-password"></div><div class="dfield"><label for="scW2">Nouveau mot de passe</label><input id="scW2" type="password" minlength="8" autocomplete="new-password"></div><button class="btn line" id="scPw">Changer</button></details>
    <button class="btn line" id="scOut" style="margin-top:12px">Se déconnecter</button>
    ${m.adm?'':`<details class="scdet"><summary>Accès modération</summary><p class="dnote">Réservé à l'administrateur de Leks'Academy.</p><div class="dfield"><label for="scAdm">Code administrateur</label><input id="scAdm" autocomplete="off" autocapitalize="characters" spellcheck="false"></div><button class="btn line" id="scAdmGo">Activer la modération</button></details>`}
-   <details class="scdet"><summary>Supprimer mon compte</summary><p class="dnote">Supprime définitivement le profil, la photo, les contacts et toutes les conversations.</p><div class="dfield"><label for="scDW">Mot de passe</label><input id="scDW" type="password" autocomplete="current-password"></div><button class="btn line danger" id="scDel">Supprimer définitivement</button></details>`}
+   <details class="scdet"><summary>Supprimer mon compte</summary><p class="dnote">Supprime définitivement le profil, la photo, les contacts, les publications, les messages de salon et toutes les conversations.</p><div class="dfield"><label for="scDW">Mot de passe</label><input id="scDW" type="password" autocomplete="current-password"></div><button class="btn line danger" id="scDel">Supprimer définitivement</button></details>`}
+/* recadrage de la photo de profil : déplacer au doigt, zoomer, pivoter */
 async function socPhoto(f){if(!f)return;try{
   const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=URL.createObjectURL(f)});
-  const s=Math.min(img.naturalWidth,img.naturalHeight),c=document.createElement('canvas');c.width=c.height=256;
-  c.getContext('2d').drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,256,256);URL.revokeObjectURL(img.src);
-  let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>190000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}
-  toast('Envoi de la photo…');await sapi('photo',{img:d});toast('Photo de profil mise à jour');socProfile()}catch(e){toast(e.message||'Image illisible')}}
+  socGo({k:'crop',img,z:1,x:0,y:0,r:0})}catch(e){toast('Image illisible')}}
+function socCropScreen(){const c=SOC.scr;
+  $('soc').innerHTML=socHead('Recadrer la photo',1)+`<div class="rmbody sccrop"><p class="lead" style="text-align:center">Faites glisser la photo pour la placer dans le cercle, puis réglez le zoom.</p>
+   <canvas id="scCv" width="560" height="560"></canvas>
+   <label class="dnote" for="scZ">Zoom</label><input type="range" id="scZ" min="1" max="4" step="0.01" value="${c.z}">
+   <div class="rmrow" style="width:100%"><button class="btn line" id="scRot">↻ Pivoter</button><button class="btn line" id="scRst">Recentrer</button></div>
+   <button class="btn" id="scCropOk" style="width:100%">Enregistrer la photo</button></div>`;
+  socCropDraw();const cv=$('scCv');let drag=null;const pts=new Map();
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY,ox:c.x,oy:c.y,d:null,z:c.z}});
+  cv.addEventListener('pointermove',e=>{if(!drag||!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(!drag.d){drag.d=d;drag.z=c.z}c.z=Math.min(4,Math.max(1,drag.z*d/drag.d));$('scZ').value=c.z}
+    else{const k=560/cv.clientWidth;c.x=drag.ox+(e.clientX-drag.x)*k;c.y=drag.oy+(e.clientY-drag.y)*k}socCropDraw()});
+  const up=e=>{pts.delete(e.pointerId);if(!pts.size)drag=null;else if(drag){drag.d=null;const [p]=[...pts.values()];drag.x=p[0];drag.y=p[1];drag.ox=c.x;drag.oy=c.y}};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{e.preventDefault();c.z=Math.min(4,Math.max(1,c.z*(e.deltaY<0?1.08:1/1.08)));$('scZ').value=c.z;socCropDraw()},{passive:false})}
+function socCropPaint(ctx,N){const c=SOC.scr,img=c.img,rot=c.r%180!==0,w=rot?img.naturalHeight:img.naturalWidth,h=rot?img.naturalWidth:img.naturalHeight;
+  const base=Math.max(N/w,N/h)*c.z,k=N/560;
+  ctx.fillStyle='#2a0d14';ctx.fillRect(0,0,N,N);ctx.save();ctx.translate(N/2+c.x*k,N/2+c.y*k);ctx.rotate(c.r*Math.PI/180);ctx.scale(base,base);
+  ctx.drawImage(img,-img.naturalWidth/2,-img.naturalHeight/2);ctx.restore()}
+function socCropDraw(){const cv=$('scCv');if(cv)socCropPaint(cv.getContext('2d'),560)}
+async function socCropSave(){const c=document.createElement('canvas');c.width=c.height=512;socCropPaint(c.getContext('2d'),512);
+  let q=.88,d=c.toDataURL('image/jpeg',q);while(d.length>230000&&q>.4){q-=.08;d=c.toDataURL('image/jpeg',q)}
+  const b=$('scCropOk');b.disabled=true;try{toast('Envoi de la photo…');await sapi('photo',{img:d});URL.revokeObjectURL(SOC.scr.img.src);toast('Photo de profil mise à jour');socBack()}catch(e){b.disabled=false;toast(e.message)}}
 
-/* ---------- conversation ---------- */
-async function socOpenChat(id){let u=SOC.conv.find(c=>c.id===id);
-  if(!u){try{u=(await sapi('user',{id})).u}catch(e){toast(e.message);return}}
-  SOC.chat=u;SOC.msgs=[];socChatHtml();socLoadMsgs();clearInterval(SOC.poll);SOC.poll=setInterval(()=>{if(!document.hidden)socLoadMsgs()},15000)}
-function socChatHtml(){const u=SOC.chat;
-  $('soc').innerHTML=`<div class="rmh"><button class="cback" id="scBack">‹ Retour</button><b class="scch">${socAv(u)} ${esc(socName(u))}</b><span><button class="scb" data-menu="1" data-uid="${u.id}">⋯</button></span></div>
-   <div class="rmbody rmchat" style="padding-bottom:0"><div class="rmmsgs" id="scMsgs"><p class="sys">Chargement…</p></div>
-   <form class="rmform" id="scF" style="padding-bottom:max(12px,env(safe-area-inset-bottom))"><input id="scT" maxlength="1000" autocomplete="off" placeholder="Votre message" enterkeyhint="send"><button class="btn" aria-label="Envoyer">➤</button></form></div>`}
-function socMsgsHtml(){const b=$('scMsgs');if(!b)return;const me=SOC.me.id,end=b.scrollHeight-b.scrollTop-b.clientHeight<80;
-  b.innerHTML=SOC.msgs.length?SOC.msgs.map(m=>`<p class="${m.f===me?'mine':''}">${esc(m.x)}<small class="sct">${socTime(m.t)}</small></p>`).join(''):'<p class="sys">Écrivez le premier message. Restez courtois : vous pouvez bloquer ou signaler un profil avec le bouton ⋯.</p>';
-  if(end||!b.dataset.s){b.scrollTop=b.scrollHeight;b.dataset.s=1}}
-async function socLoadMsgs(){const u=SOC.chat;if(!u)return;const since=SOC.msgs.length?SOC.msgs[SOC.msgs.length-1].t:0;
-  try{const j=await sapi('msgs',{with:u.id,since});if(SOC.chat!==u)return;const ids=new Set(SOC.msgs.map(m=>m.i));const add=j.l.filter(m=>!ids.has(m.i));
-    if(add.length||!SOC.msgs.length){SOC.msgs=SOC.msgs.concat(add);socMsgsHtml();if(add.some(m=>m.f!==SOC.me.id)&&since)try{snd('page')}catch(e){}}}catch(e){const b=$('scMsgs');if(b&&!SOC.msgs.length)b.innerHTML=`<p class="sys">${esc(e.message)}</p>`}}
-async function socSend(){const i=$('scT'),x=i.value.trim(),u=SOC.chat;if(!x||!u)return;i.value='';
-  try{const j=await sapi('send',{to:u.id,x});SOC.msgs.push(j.m);socMsgsHtml();if(SOC.mq&&SOC.mq.ok)SOC.mq.pub(await socTopic(u.id),te.encode('1'))}
-  catch(e){i.value=x;toast(e.message)}}
-
-/* ---------- menu d'un profil : retirer, bloquer, signaler ---------- */
-async function socMenu(id){const u=SOC.conv.find(c=>c.id===id)||(SOC.chat&&SOC.chat.id===id?SOC.chat:null)||{id,p:'',n:''};
-  const ch=prompt(`${socName(u)||'Ce profil'} :\n1 = retirer des contacts\n2 = bloquer\n3 = signaler un comportement\n(tapez le numéro)`);
-  try{if(ch==='1'&&confirm('Retirer ce contact ?')){await sapi('contact',{id,act:'remove'});toast('Contact retiré')}
-    else if(ch==='2'&&confirm('Bloquer ce profil ? Il ne pourra plus vous écrire ni vous voir.')){await sapi('contact',{id,act:'block'});toast('Profil bloqué')}
-    else if(ch==='3'){const why=prompt('Décrivez brièvement le problème :');if(why===null)return;await sapi('report',{id,why});toast('Signalement envoyé, merci')}
-    else return;
-    if(SOC.chat&&(ch==='1'||ch==='2')){SOC.chat=null;clearInterval(SOC.poll)}socRefresh();socRender()}catch(e){toast(e.message)}}
-
+const VTYPES=["Étudiant(e)","Enseignant(e) ou chercheur","Avocat(e)","Magistrat(e)","Notaire","Huissier ou commissaire de justice","Juriste d'entreprise","Expert-comptable","Comptable","Fiscaliste ou conseil fiscal","Agent de l'administration","Autre profession du droit ou du chiffre"];
+function socVerHtml(m){
+  if(m.v)return `<p><span class="scverl">✓ Compte vérifié · ${esc(m.v)}${m.vo?' · '+esc(m.vo):''}</span></p><p class="dnote">Le badge ✓ apparaît à côté de votre nom partout dans la communauté.</p>`;
+  if(m.vst==='pending')return `<div class="scbanner"><p>⏳ Votre demande de vérification est en cours d'examen par la modération.</p><button class="scb" id="scVcancel">Annuler la demande</button></div>`;
+  return `${m.vst==='rejected'?`<div class="scbanner"><p>Votre dernière demande a été refusée : ${esc(m.vrr)}</p></div>`:''}
+   <details class="scdet"><summary>Demander le badge ✓ « compte vérifié »</summary>
+   <p class="dnote">Le badge montre aux autres membres que vous êtes bien la personne que vous dites être (étudiant, avocat, magistrat, expert-comptable…). Joignez une photo lisible d'un justificatif : carte d'étudiant, carte professionnelle, attestation d'inscription au barreau ou à l'ordre… Vous pouvez masquer les numéros qui ne sont pas utiles. Le justificatif n'est visible que par l'administrateur et il est <b>supprimé dès la décision</b>.</p>
+   <div class="dfield"><label for="scVt">Profession ou statut</label><select id="scVt"><option value="">Choisir…</option>${VTYPES.map(x=>`<option>${esc(x)}</option>`).join('')}</select></div>
+   <div class="dfield"><label for="scVo">Établissement, barreau, cabinet ou administration</label><input id="scVo" maxlength="80" placeholder="ex. Université Omar Bongo, Barreau du Gabon…"></div>
+   <div class="dfield"><label for="scVn">Précision (facultatif)</label><input id="scVn" maxlength="300" placeholder="ex. L3 droit privé, promotion 2026"></div>
+   <div class="dfield"><label>Justificatif</label><label class="btn line" for="scVf" style="display:grid;place-items:center;cursor:pointer">📎 Photo du justificatif</label><input type="file" id="scVf" accept="image/*" hidden><div id="scVprev"></div></div>
+   <button class="btn" id="scVgo" style="margin-top:12px">Envoyer ma demande</button></details>`}
+async function socVerReq(){if(!SOC.vproof){toast('Ajoutez la photo du justificatif');return}const b=$('scVgo');b.disabled=true;
+  try{await sapi('verreq',{t:$('scVt').value,o:$('scVo').value,n:$('scVn').value,proof:SOC.vproof});SOC.vproof=null;toast('Demande envoyée à la modération');socProfile()}catch(e){toast(e.message);b.disabled=false}}
 /* ---------- temps réel : « sonnette » MQTT (sans contenu) puis lecture sur le serveur ---------- */
-async function socLive(){if(SOC.mq||!SOC.me)return;const topic=await socTopic(SOC.me.id);let k=0;
-  const go=()=>{const mq=mqConnect(BROKERS[k%BROKERS.length],'lks'+Math.random().toString(36).slice(2,10),()=>{if(SOC.chat)socLoadMsgs();socRefresh()},st=>{if(st==='fail'||st==='down'){if(SOC.mq===mq&&SOC.open){SOC.mq=null;k++;if(k<4)setTimeout(()=>{if(SOC.open&&!SOC.mq)go()},2000)}}});SOC.mq=mq;mq.sub(topic)};go()}
-function socBadge(){window.__socb=SOC.tok?(SOC.unread||SOC.req?`<i class="bdg">${SOC.unread+SOC.req}</i>`:'Ouvrir'):'Entrer';const c=document.querySelector('.card[data-m="soc"] .go');if(c)c.innerHTML=window.__socb}
+async function socLive(){if(SOC.mq||!SOC.me)return;const topic=await dmTopic(SOC.me.id);let k=0;
+  const go=()=>{const mq=mqConnect(BROKERS[k%BROKERS.length],'lks'+Math.random().toString(36).slice(2,10),()=>{if(SOC.scr&&SOC.scr.k==='chat')socLoadMsgs();socRefresh()},st=>{if(st==='fail'||st==='down'){if(SOC.mq===mq&&SOC.open){SOC.mq=null;k++;if(k<4)setTimeout(()=>{if(SOC.open&&!SOC.mq)go()},2000)}}});SOC.mq=mq;mq.sub(topic)};go()}
+function socBadge(){const n=SOC.tok?socTotal()+(SOC.me&&SOC.me.adm?SOC.modn:0):0;window.__socb=SOC.tok?(n?`<i class="bdg">${n}</i>`:'Ouvrir'):'Entrer';const c=document.querySelector('.card[data-m="soc"] .go');if(c)c.innerHTML=window.__socb;
+  const tb=$('socTabB');if(tb){tb.hidden=!n;tb.textContent=n>99?'99+':n}}
 async function socPushLink(){if(!SOC.tok||!S.notif)return;try{const s=await pushSub();if(s)await sapi('push',{sub:s.toJSON()})}catch(e){}}
 
-
 /* ---------- modération (comptes administrateurs) ---------- */
-SOC.modAll=false;SOC.modn=0;
-const MODLBL={hide:'Profil masqué',unhide:'Profil réaffiché',ban:'Compte suspendu',unban:'Compte rétabli',delphoto:'Photo retirée',clear:'Nom et présentation effacés',erase:'Compte supprimé',done:'Signalement classé',reopen:'Signalement rouvert'};
+const MODLBL={hide:'Profil masqué',unhide:'Profil réaffiché',ban:'Compte suspendu',unban:'Compte rétabli',delphoto:'Photo retirée',clear:'Nom et présentation effacés',erase:'Compte supprimé',done:'Signalement classé',reopen:'Signalement rouvert',reset:'Code temporaire créé',unverify:'Badge retiré'};
 function socModCard(u,reps){const fl=[u.ban?'<i class="scflag ban">Suspendu</i>':'',u.hid&&!u.ban?'<i class="scflag">Masqué</i>':'',u.adm?'<i class="scflag ok">Modérateur</i>':''].join('');
   const keys=(reps||[]).map(r=>r.k).join(',');
   return `<article class="scmod" data-uid="${u.id}">
-   <div class="scmh">${u.gone?'<span class="scav">?</span>':socAv(u)}<div><b>${esc(socName(u))}</b><small>${u.gone?'':'@'+esc(u.p)+(u.niv?' · '+esc(u.niv):'')+(u.pays?' · '+esc(u.pays):'')}</small>${fl}</div></div>
+   <div class="scmh"${u.gone?'':` data-prof="${u.id}"`}>${u.gone?'<span class="scav">?</span>':socAv(u)}<div><b>${socNm(u)}</b><small>${u.gone?'':'@'+esc(u.p)+(u.niv?' · '+esc(u.niv):'')+(u.pays?' · '+esc(u.pays):'')}</small>${fl}</div></div>
    ${u.b?`<p class="scbio">« ${esc(u.b)} »</p>`:''}
    ${u.gone?'':`<p class="dnote">Inscrit le ${new Date(u.since).toLocaleDateString('fr-FR')} · ${u.nrep?u.nrep+' membre'+(u.nrep>1?"s l'ont":" l'a")+' signalé':'aucun signalement'}${u.vis?' · visible à proximité':''}</p>`}
-   ${reps&&reps.length?`<ul class="screps">${reps.map(r=>`<li class="${r.done?'done':''}"><small>${new Date(r.t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · par ${esc(r.by)}${r.done?' · classé':''}</small>${esc(r.why||'(sans motif)')}</li>`).join('')}</ul>`:''}
+   ${reps&&reps.length?`<ul class="screps">${reps.map(r=>`<li class="${r.done?'done':''}"><small>${new Date(r.t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · par ${esc(r.by)}${r.done?' · classé':''}</small>${esc(r.why||'(sans motif)')}${r.ctx?`<em>${esc(r.ctx)}</em>`:''}</li>`).join('')}</ul>`:''}
    <div class="scmb">${u.gone?'':`${u.hid?'<button class="scb" data-ma="unhide">Réafficher</button>':'<button class="scb" data-ma="hide">Masquer</button>'}
      ${u.ban?'<button class="scb" data-ma="unban">Rétablir le compte</button>':'<button class="scb warn" data-ma="ban">Suspendre</button>'}
      ${u.ph?'<button class="scb" data-ma="delphoto">Retirer la photo</button>':''}${u.n||u.b?'<button class="scb" data-ma="clear">Effacer nom et présentation</button>':''}
-     <button class="scb warn" data-ma="erase">Supprimer le compte</button>`}
+     <button class="scb" data-ma="reset">Code de réinitialisation</button>${u.v?'<button class="scb" data-ma="unverify">Retirer le badge ✓</button>':''}<button class="scb warn" data-ma="erase">Supprimer le compte</button>`}
      ${keys?(reps.every(r=>r.done)?`<button class="scb" data-ma="reopen" data-k="${keys}">Rouvrir</button>`:`<button class="scb ok" data-ma="done" data-k="${keys}">Classer le signalement</button>`):''}</div></article>`}
 async function socMod(){const b=$('scBody');
   b.innerHTML=`<div class="scstats" id="scStats"></div>
    <div class="dfield"><label for="scMQ">Rechercher un membre</label><input id="scMQ" maxlength="21" autocapitalize="none" autocomplete="off" placeholder="@pseudo"></div><div id="scMRes"></div>
-   <div class="sctabs two" style="margin-top:16px"><button data-mf="0" class="${SOC.modAll?'':'on'}">À traiter</button><button data-mf="1" class="${SOC.modAll?'on':''}">Tous les signalements</button></div>
+   <div class="sctabs two" style="margin-top:16px;grid-template-columns:repeat(3,1fr)"><button data-mf="0" class="${SOC.modAll===false?'on':''}">Signalements</button><button data-mf="1" class="${SOC.modAll===true?'on':''}">Historique</button><button data-mf="v" class="${SOC.modAll==='v'?'on':''}">Vérifications<i class="bdg" id="scVn2" hidden></i></button></div>
    <div id="scML"><p class="rmwait">Chargement…</p></div>
-   <p class="dnote">La modération ne donne pas accès aux messages privés. Un profil suspendu ne peut plus se connecter. Un profil signalé par trois membres est masqué automatiquement en attendant votre décision.</p>`;
-  sapi('modstats').then(j=>{const e=$('scStats');if(e)e.innerHTML=`<span><b>${j.users}</b>membres</span><span><b>${j.near}</b>visibles à proximité</span><span><b>${j.reports}</b>signalements</span>`}).catch(()=>{});
-  try{const j=await sapi('modlist',{all:SOC.modAll});SOC.modn=j.open;socTabs();const L=$('scML');if(!L)return;
+   <p class="dnote">La modération ne donne pas accès aux messages privés. Un profil suspendu ne peut plus se connecter. Un profil signalé par trois membres est masqué automatiquement en attendant votre décision. Vous pouvez supprimer toute publication ou tout message de salon depuis son bouton ⋯. « Code de réinitialisation » crée un code valable 24 h à remettre au membre qui a perdu son mot de passe, après avoir vérifié son identité.</p>`;
+  sapi('modstats').then(j=>{const e=$('scStats');if(e)e.innerHTML=`<span><b>${j.users}</b>membres</span><span><b>${j.near}</b>visibles à proximité</span><span><b>${j.reports}</b>signalements</span>`;const v=$('scVn2');if(v&&j.ver){v.hidden=false;v.textContent=j.ver}}).catch(()=>{});
+  if(SOC.modAll==='v')return socModVer();
+  try{const j=await sapi('modlist',{all:SOC.modAll});SOC.modn=j.open;const L=$('scML');if(!L)return;
     L.innerHTML=j.g.length?j.g.map(g=>socModCard(g.u,g.r)).join(''):`<p class="rmwait">${SOC.modAll?'Aucun signalement pour le moment.':'Aucun signalement à traiter. 👍'}</p>`}
   catch(e){const L=$('scML');if(L)L.innerHTML=`<p class="rmwait">${esc(e.message)}</p>`}}
 let scMQT=null;
 async function socModSearch(q){const r=$('scMRes');if(!r)return;q=q.trim().replace(/^@/,'').toLowerCase();if(!q){r.innerHTML='';return}
   try{const j=await sapi('modsearch',{q});if($('scMRes'))r.innerHTML=j.r.length?j.r.map(u=>socModCard(u)).join(''):'<p class="dnote">Aucun membre.</p>'}catch(e){r.innerHTML=`<p class="dnote">${esc(e.message)}</p>`}}
 async function socModAct(btn){const act=btn.dataset.ma,card=btn.closest('[data-uid]'),id=card.dataset.uid;
-  const ask={ban:'Suspendre ce compte ? Il sera déconnecté et ne pourra plus se reconnecter.',erase:'Supprimer définitivement ce compte, sa photo, ses contacts et ses conversations ?'}[act];
+  const ask={ban:'Suspendre ce compte ? Il sera déconnecté et ne pourra plus se reconnecter.',erase:'Supprimer définitivement ce compte, sa photo, ses contacts, ses publications et ses conversations ?',reset:'Créer un code temporaire (24 h) pour que ce membre choisisse un nouveau mot de passe ? Ne le remettez qu\'après avoir vérifié son identité.'}[act];
   if(ask&&!confirm(ask))return;btn.disabled=true;
-  try{await sapi('modact',act==='done'||act==='reopen'?{act,keys:btn.dataset.k.split(',')}:{act,id});toast(MODLBL[act]);
+  try{const j=act==='unverify'?await sapi('modveract',{id,act}):await sapi('modact',act==='done'||act==='reopen'?{act,keys:btn.dataset.k.split(',')}:{act,id});toast(MODLBL[act]);
+    if(j.code){prompt('Code temporaire à transmettre au membre (valable 24 h). Il le saisit dans « Se connecter », puis « Mot de passe oublié ? » :',j.code)}
     const q=$('scMQ')&&$('scMQ').value.trim();if(q&&card.closest('#scMRes'))socModSearch(q);else socMod()}
   catch(e){btn.disabled=false;toast(e.message)}}
+
+async function socModVer(){const L=$('scML');if(!L)return;
+  try{const j=await sapi('modver');if(!$('scML'))return;
+    L.innerHTML=j.l.length?j.l.map(r=>`<article class="scmod" data-uid="${r.u.id}"><div class="scmh" data-prof="${r.u.id}">${socAv(r.u)}<div><b>${socNm(r.u)}</b><small>@${esc(r.u.p)} · demande du ${new Date(r.at).toLocaleDateString('fr-FR')}</small></div></div>
+      <div class="scvf"><div class="dfield"><label>Profession déclarée</label><select data-vt>${VTYPES.map(x=>`<option${x===r.t?' selected':''}>${esc(x)}</option>`).join('')}</select></div>
+      <div class="dfield"><label>Établissement</label><input data-vo maxlength="80" value="${esc(r.o)}"></div>${r.n?`<p class="scbio">« ${esc(r.n)} »</p>`:''}</div>
+      <button class="scb" data-vproof="${r.u.id}" style="margin-top:10px">📎 Voir le justificatif</button>
+      <div class="scmb"><button class="scb ok" data-vact="ok">✓ Vérifier le compte</button><button class="scb warn" data-vact="no">Refuser</button></div></article>`).join('')
+      :'<p class="rmwait">Aucune demande de vérification en attente.</p>'}
+  catch(e){L.innerHTML=`<p class="rmwait">${esc(e.message)}</p>`}}
+async function socVerAct(b){const card=b.closest('[data-uid]'),id=card.dataset.uid,act=b.dataset.vact;let why='';
+  if(act==='no'){why=prompt('Motif du refus (il sera montré au membre) :','Justificatif insuffisant ou illisible.');if(why===null)return}
+  else if(!confirm('Attribuer le badge ✓ à ce compte ?'))return;
+  b.disabled=true;try{await sapi('modveract',{id,act,t:card.querySelector('[data-vt]').value,o:card.querySelector('[data-vo]').value,why});toast(act==='ok'?'Compte vérifié ✓':'Demande refusée');socModVer();socRefresh()}catch(e){b.disabled=false;toast(e.message)}}
 /* ---------- événements ---------- */
 $('soc').addEventListener('click',async e=>{const t=e.target;
   if(t.closest('#scX'))return closeSoc();
-  if(t.closest('#scBack')){SOC.chat=null;clearInterval(SOC.poll);socRender();socRefresh();return}
-  const a=t.closest('[data-sca]');if(a){const f=$('scAuth');f.dataset.m=a.dataset.sca;a.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===a));
-    f.querySelectorAll('.scup').forEach(x=>x.hidden=a.dataset.sca==='in');$('scGo').textContent=a.dataset.sca==='in'?'Se connecter':'Créer mon compte';$('scW').autocomplete=a.dataset.sca==='in'?'current-password':'new-password';return}
-  const tb=t.closest('[data-sct]');if(tb){SOC.tab=tb.dataset.sct;socRender();return}
-  const mn=t.closest('[data-menu]');if(mn){const li=mn.closest('[data-uid]');return socMenu(li.dataset.uid)}
-  const chat=t.closest('[data-chat]');if(chat)return socOpenChat(chat.dataset.chat);
-  const ca=t.closest('[data-ca]');if(ca){const id=ca.closest('[data-uid]').dataset.uid;ca.disabled=true;
-    try{await sapi('contact',{id,act:ca.dataset.ca});toast({ask:'Demande envoyée',accept:'Contact ajouté : vous pouvez discuter',refuse:'Demande refusée',cancel:'Demande annulée',unblock:'Profil débloqué'}[ca.dataset.ca]||'OK');
-      if(SOC.tab==='near')socNear();else socContacts();socRefresh()}catch(x){ca.disabled=false;toast(x.message)}return}
+  if(t.closest('#scBack'))return socBack();
+  const a=t.closest('[data-sca]');if(a)return socAuthMode(a.dataset.sca);
+  if(t.closest('#scRcCopy')){try{await navigator.clipboard.writeText(SOC.rcPend);toast('Code copié')}catch(x){toast('Copie impossible : recopiez-le à la main')}return}
+  if(t.closest('#scRcShare')){try{if(navigator.share)await navigator.share({title:"Code de récupération Leks'Academy",text:`Mon code de récupération Leks'Academy (@${SOC.me.p}) : ${SOC.rcPend}`});else{await navigator.clipboard.writeText(SOC.rcPend);toast('Code copié')}}catch(x){}return}
+  if(t.closest('#scRcGo')){SOC.rcPend='';socRender();return}
+  const tb=t.closest('[data-sct]');if(tb){SOC.scr=null;SOC.stack=[];socLeaveScr();SOC.tab=tb.dataset.sct;socRender();return}
+  const sb=t.closest('[data-sub]');if(sb){SOC.sub=sb.dataset.sub;socAmis();return}
+  if(t.closest('[data-mod]'))return socGo({k:'mod'});
   const ma=t.closest('[data-ma]');if(ma)return socModAct(ma);
-  const mf=t.closest('[data-mf]');if(mf){SOC.modAll=mf.dataset.mf==='1';return socMod()}
-  if(t.closest('#scAdmGo')){try{await sapi('modclaim',{code:$('scAdm').value});toast('Modération activée sur ce compte');SOC.tab='mod';socRender()}catch(x){toast(x.message)}return}
+  const mf=t.closest('[data-mf]');if(mf){SOC.modAll=mf.dataset.mf==='v'?'v':mf.dataset.mf==='1';return socMod()}
+  const um=t.closest('[data-umenu]');if(um)return socUserMenu(um.dataset.umenu);
+  const rq=t.closest('[data-rq]');if(rq){const id=SOC.scr.u.id,act=rq.dataset.rq;
+    try{if(act==='block'){if(!confirm('Bloquer ce membre ?'))return;await sapi('contact',{id,act:'block'})}await sapi('rq',{id,act:act==='accept'?'accept':'delete'});
+      toast({accept:'Demande acceptée',delete:'Demande supprimée',block:'Membre bloqué'}[act]);SOC.rqs=SOC.rqs.filter(c=>c.id!==id);await socRefresh();if(act==='accept')socChatScreen();else socBack()}catch(x){toast(x.message)}return}
+  const ca=t.closest('[data-ca]');if(ca){const id=ca.closest('[data-uid]').dataset.uid;ca.disabled=true;
+    try{await sapi('contact',{id,act:ca.dataset.ca});toast({ask:'Demande d\'ajout envoyée',accept:'Contact ajouté',refuse:'Demande refusée',cancel:'Demande annulée',unblock:'Membre débloqué'}[ca.dataset.ca]||'OK');
+      if(SOC.scr&&SOC.scr.k==='prof'){SOC.scr.loaded=0;socProfScreen()}else if(SOC.tab==='amis')socAmis();socRefresh()}catch(x){ca.disabled=false;toast(x.message)}return}
+  const chat=t.closest('[data-chat]');if(chat)return socOpenChat(chat.dataset.chat);
+  const room=t.closest('[data-room]');if(room){const c=(SOC.chans||[]).find(x=>x.c===room.dataset.room);return socGo({k:'room',c:c.c,n:c.n})}
+  const post=t.closest('.scpost');
+  if(post){const k=post.dataset.k;
+    if(t.closest('[data-pmenu]'))return socPostMenu(k);
+    if(t.closest('[data-like]')){const b=t.closest('[data-like]');b.disabled=true;try{const j=await sapi('like',{k});const p=socFindPost(k);if(p){p.nl=j.nl;p.lk=j.lk;socPostUpd(p)}}catch(x){toast(x.message)}finally{b.disabled=false}return}
+    if(t.closest('[data-cfocus]')){post.querySelector('.sccf input').focus();return}
+    if(t.closest('[data-allcm]'))return socGo({k:'post',key:k,p:null});
+    if(t.closest('[data-delcm]')){if(!confirm('Supprimer ce commentaire ?'))return;try{const j=await sapi('delcom',{k,i:t.closest('[data-ci]').dataset.ci});socPostUpd(j.p)}catch(x){toast(x.message)}return}}
+  const rm=t.closest('.scrm[data-mid]');if(rm&&!t.closest('[data-prof]')&&!t.closest('a'))return socRoomMsg(rm.dataset.mid);
+  if(t.closest('#scMoreB')){const b=t.closest('#scMoreB');b.disabled=true;try{const j=await sapi('feed',{after:SOC.feed.next});SOC.feed.l=SOC.feed.l.concat(j.l);SOC.feed.next=j.next;socFeedDraw()}catch(x){b.disabled=false;toast(x.message)}return}
+  if(t.closest('#scPgo')){e.preventDefault();return socPublish()}
+  if(t.closest('#scPrevX')){SOC.pimg=null;$('scPprev').innerHTML='';return}
+  const pf=t.closest('[data-prof]');if(pf&&!t.closest('button:not([data-prof])')){const id=pf.dataset.prof;if(SOC.scr&&SOC.scr.k==='prof'&&SOC.scr.id===id)return;return socGo({k:'prof',id,u:null})}
+  if(t.closest('#scAdmGo')){try{await sapi('modclaim',{code:$('scAdm').value});toast('Modération activée sur ce compte');socRender()}catch(x){toast(x.message)}return}
   if(t.closest('#scVis'))return socGeo();
-  if(t.closest('#scHide')){try{await sapi('geo',{off:1});toast('Vous n\'êtes plus visible à proximité');socNear()}catch(x){toast(x.message)}return}
+  if(t.closest('#scHide')){try{await sapi('geo',{off:1});toast('Vous n\'êtes plus visible à proximité');socAmis()}catch(x){toast(x.message)}return}
   if(t.closest('#scShare')){const text=`Rejoins-moi sur Leks'Academy ! Mon pseudo : @${SOC.me.p}`;try{if(navigator.share){await navigator.share({title:"Leks'Academy",text,url:APP_URL+'#communaute'});return}await navigator.clipboard.writeText(text+' '+APP_URL+'#communaute');toast('Invitation copiée')}catch(x){}return}
   if(t.closest('#scSave')){try{await sapi('profile',{nom:$('scN').value,bio:$('scB').value,niv:$('scL').value,pays:$('scY').value});toast('Profil enregistré');socProfile()}catch(x){toast(x.message)}return}
   if(t.closest('#scPhDel')){try{await sapi('photo',{del:1});toast('Photo retirée');socProfile()}catch(x){toast(x.message)}return}
+  if(t.closest('#scCropOk'))return socCropSave();
+  if(t.closest('#scRot')){SOC.scr.r=(SOC.scr.r+90)%360;socCropDraw();return}
+  if(t.closest('#scRst')){Object.assign(SOC.scr,{z:1,x:0,y:0});$('scZ').value=1;socCropDraw();return}
+  if(t.closest('#scVgo'))return socVerReq();
+  if(t.closest('#scVcancel')){try{await sapi('vercancel');toast('Demande annulée');socProfile()}catch(x){toast(x.message)}return}
+  const vp=t.closest('[data-vproof]');if(vp){vp.disabled=true;try{const j=await sapi('modproof',{id:vp.dataset.vproof});vp.outerHTML=`<div class="scvp"><img src="${j.img}" alt="Justificatif"></div>`}catch(x){vp.disabled=false;toast(x.message)}return}
+  const va=t.closest('[data-vact]');if(va)return socVerAct(va);
+  if(t.closest('#scRcNew')){try{const j=await sapi('rcnew',{pwd:$('scRW').value});SOC.rcPend=j.rc;socRender()}catch(x){toast(x.message)}return}
   if(t.closest('#scPw')){try{await sapi('password',{old:$('scO').value,pwd:$('scW2').value});toast('Mot de passe changé')}catch(x){toast(x.message)}return}
-  if(t.closest('#scOut')){let ep=null;try{const r=await navigator.serviceWorker.ready,s=await r.pushManager.getSubscription();ep=s&&s.endpoint}catch(x){}
-    sapi('logout',{endpoint:ep}).catch(()=>{});SOC.tok='';SOC.me=null;SOC.conv=[];SOC.unread=SOC.req=0;socSave();if(SOC.mq){SOC.mq.close();SOC.mq=null}socRender();socBadge();return}
-  if(t.closest('#scDel')){if(!confirm('Supprimer définitivement votre compte et toutes vos conversations ?'))return;
-    try{await sapi('erase',{pwd:$('scDW').value});SOC.tok='';SOC.me=null;SOC.conv=[];socSave();toast('Compte supprimé');socRender();socBadge()}catch(x){toast(x.message)}return}
+  if(t.closest('#scOut')){let ep=null;try{const r=await Promise.race([navigator.serviceWorker.ready,new Promise((_,ko)=>setTimeout(ko,1500))]),s=await r.pushManager.getSubscription();ep=s&&s.endpoint}catch(x){}
+    sapi('logout',{endpoint:ep}).catch(()=>{});socLoggedOut();socRender();return}
+  if(t.closest('#scDel')){if(!confirm('Supprimer définitivement votre compte et toutes vos données ?'))return;
+    try{await sapi('erase',{pwd:$('scDW').value});socLoggedOut();toast('Compte supprimé');socRender()}catch(x){toast(x.message)}return}
 });
-$('soc').addEventListener('submit',async e=>{e.preventDefault();
-  if(e.target.id==='scF')return socSend();
-  if(e.target.id!=='scAuth')return;const f=e.target,up=f.dataset.m==='up',btn=$('scGo');
-  if(up&&!$('scOk').checked){toast('Acceptez les règles de la communauté');return}
+$('soc').addEventListener('change',async e=>{const t=e.target;
+  if(t.id==='scRcOk'){$('scRcGo').disabled=!t.checked;return}
+  if(t.id==='scPh'){const f=t.files[0];t.value='';return socPhoto(f)}
+  if(t.id==='scVf'&&t.files[0]){try{SOC.vproof=await socImg(t.files[0],1600,270000);$('scVprev').innerHTML=`<div class="scvp"><img src="${SOC.vproof}" alt=""></div>`}catch(x){toast(x.message||'Image illisible')}t.value=''}
+  if(t.id==='scPimg'&&t.files[0]){try{SOC.pimg=await socImg(t.files[0],1280,270000);$('scPprev').innerHTML=`<div class="scpprev"><img src="${SOC.pimg}" alt=""><button type="button" class="scb" id="scPrevX">Retirer</button></div>`}catch(x){toast(x.message||'Image illisible')}t.value=''}});
+$('soc').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
+  if(f.id==='scF')return socSend();
+  if(f.id==='scComp')return socPublish();
+  if(f.classList.contains('sccf')){const i=f.querySelector('input'),x=i.value.trim(),k=f.closest('.scpost').dataset.k;if(!x)return;i.disabled=true;
+    try{const j=await sapi('comment',{k,x});socPostUpd(j.p)}catch(x2){toast(x2.message);i.disabled=false}return}
+  if(f.id!=='scAuth')return;const m=f.dataset.m,btn=$('scGo');
+  if(m==='up'&&!$('scOk').checked){toast('Acceptez les règles de la communauté');return}
   btn.disabled=true;
-  try{const j=await sapi(up?'signup':'login',up?{pseudo:$('scP').value,pwd:$('scW').value,nom:$('scN').value,niv:$('scL').value,pays:$('scY').value,ok:1}:{pseudo:$('scP').value,pwd:$('scW').value});
-    SOC.tok=j.token;socSave();SOC.tab=up?'pr':'conv';toast(up?'Bienvenue ! Ajoutez une photo de profil':'Connecté');socRender();socRefresh();socLive();socPushLink();socBadge()}
+  try{const j=await sapi(m==='up'?'signup':m==='in'?'login':'recover',m==='up'?{pseudo:$('scP').value,pwd:$('scW').value,nom:$('scN').value,niv:$('scL').value,pays:$('scY').value,ok:1}:m==='in'?{pseudo:$('scP').value,pwd:$('scW').value}:{pseudo:$('scP').value,code:$('scRC').value,pwd:$('scW').value});
+    SOC.tok=j.token;socSave();SOC.tab=m==='up'?'pr':'fil';if(j.rc)SOC.rcPend=j.rc;
+    toast(m==='up'?'Bienvenue ! Notez votre code de récupération':m==='in'?'Connecté':'Nouveau mot de passe enregistré');socRender();socRefresh();socLive();socPushLink();socBadge()}
   catch(x){toast(x.message)}finally{btn.disabled=false}});
-$('soc').addEventListener('change',e=>{if(e.target.id==='scPh')socPhoto(e.target.files[0])});
-$('soc').addEventListener('input',e=>{if(e.target.id==='scQ'){clearTimeout(scQT);scQT=setTimeout(()=>socSearch(e.target.value),350)}if(e.target.id==='scMQ'){clearTimeout(scMQT);scMQT=setTimeout(()=>socModSearch(e.target.value),350)}});
+$('soc').addEventListener('input',e=>{const t=e.target;if(t.id==='scZ'&&SOC.scr&&SOC.scr.k==='crop'){SOC.scr.z=+t.value;socCropDraw();return}if(t.id==='scQ'){clearTimeout(scQT);scQT=setTimeout(()=>socSearch(t),350)}if(t.id==='scMQ'){clearTimeout(scMQT);scMQT=setTimeout(()=>socModSearch(t.value),350)}
+  if(t.id==='scPx'){t.style.height='auto';t.style.height=Math.min(t.scrollHeight,260)+'px'}});
+$('soc').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('scrqs'))SOC.rqOpen=e.target.open},true);
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go==='#communaute')openSoc()});
 if(location.hash==='#communaute')setTimeout(openSoc,300);
 if(SOC.tok){setTimeout(()=>{socRefresh();socPushLink()},2500);setInterval(()=>{if(!document.hidden&&!SOC.open)socRefresh()},180000)}
