@@ -62,7 +62,7 @@ nav.tabs{grid-area:nav;display:grid;grid-template-columns:repeat(7,minmax(0,1fr)
 .shname h3{font-size:24px;font-style:italic;color:var(--gold-hi)}
 .shname span{font-size:13px;color:var(--tx4,#bba792)}
 .shelf{position:relative;padding:20px 12px 0;border-radius:6px 6px 0 0;background:linear-gradient(#12040799,#0d0305cc);box-shadow:inset 0 18px 30px -12px #000c,inset 0 0 0 1px #c9a75e22}
-.books{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.8vw,14px);align-items:end;height:clamp(225px,50vw,300px)}
+.books{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:clamp(6px,1.8vw,14px);align-items:end;height:clamp(225px,50vw,300px)}
 .ledge{height:14px;margin:0 -6px;border-radius:2px;background:linear-gradient(var(--gold-hi),var(--gold) 30%,var(--gold-lo));box-shadow:0 10px 18px -6px #000}
 .spine{position:relative;height:var(--h);border:0;padding:0;border-radius:4px 4px 2px 2px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 55%,#000) 0%,var(--c) 18%,color-mix(in srgb,var(--c) 78%,#fff) 34%,var(--c) 52%,color-mix(in srgb,var(--c) 60%,#000) 100%);box-shadow:inset 0 0 0 1px #0006,2px 0 6px #0008;display:flex;flex-direction:column;align-items:center;overflow:hidden;transition:transform .35s cubic-bezier(.3,1.4,.5,1);color:var(--gold-hi)}
 .spine:hover,.spine.pull{transform:translateY(-14px)}
@@ -2852,8 +2852,8 @@ function renderShelf(){
   const h=new Date().getHours();const sl=salNow();$('hello').textContent=(sl?sl.w:(h<5||h>=18?'Bonsoir':'Bonjour'))+hailTxt()+(sl&&sl.q?' ?':'.');$('hello').title=sl?sl.w+' : '+sl.g:'';const pv=provDay();$('intro').innerHTML=(sl?`<small class="saln">${esc(sl.w)} : ${esc(sl.g)}</small>`:'')+`<span class="prov">« ${esc(pv.f)} »${pv.o?` <i>(${esc(pv.o)})</i>`:''}<b>${esc(pv.l)}</b></span>`;
   $('shelves').innerHTML=SHELVES.map(([name,ks])=>[name,ks.filter(k=>mastery(k)[1]>0)]).filter(([,ks])=>ks.length).map(([name,ks])=>{
     const tot=ks.reduce((a,k)=>a+mastery(k)[0],0),all=ks.reduce((a,k)=>a+mastery(k)[1],0);
-    return `<div class="shname"><h3>${esc(name)}</h3><span>${tot} / ${all} articles maîtrisés</span></div><div class="shelf"><div class="books">${ks.map((k,i)=>{const t=T[k],[m,n]=mastery(k);
-    return `<button class="spine" data-k="${k}" style="--c:${t.c};--h:${HS[i]}%;--m:${(m/n).toFixed(3)}" aria-label="Tome ${t.num}, ${esc(t.n)}, ${m} articles maîtrisés sur ${n}"><span class="ribbon"></span><span class="band"></span><span class="num">${t.num}</span>${medal(k)}<span class="ttl">${esc(t.s)}</span><span class="band b"></span></button>`}).join('')}</div></div><div class="ledge"></div>`}).join('');fitSpines();
+    return `<div class="shname"><h3>${esc(name)}</h3><span>${tot} / ${all} articles maîtrisés</span></div><div class="shelf"><div class="books" style="--n:${Math.max(5,ks.length)}">${ks.map((k,i)=>{const t=T[k],[m,n]=mastery(k);
+    return `<button class="spine" data-k="${k}" style="--c:${t.c};--h:${HS[i%HS.length]}%;--m:${(m/n).toFixed(3)}" aria-label="Tome ${t.num}, ${esc(t.n)}, ${m} articles maîtrisés sur ${n}"><span class="ribbon"></span><span class="band"></span><span class="num">${t.num}</span>${medal(k)}<span class="ttl">${esc(t.s)}</span><span class="band b"></span></button>`}).join('')}</div></div><div class="ledge"></div>`}).join('');fitSpines();
   const nm=Q.filter(q=>S.miss[q.id]).length,dq=dailyQ(),done=S.daily===today(),sk=streakNow();
   const rc=recitDay(),wd=wordDay(),wk=S.word===today(),dt=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
   $('ex').innerHTML=`
