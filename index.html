@@ -3726,7 +3726,7 @@ async function msgPushSub(){if(!('PushManager' in window)||!('serviceWorker' in 
   if(!s){const k=(await (await fetch(PUSH+'key')).json()).key;s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k)})}return s}
 async function socPushLink(){if(!SOC.tok)return;try{const s=await msgPushSub();if(s){await sapi('push',{sub:s.toJSON()});localStorage.setItem('lk.pushok',Date.now())}}catch(e){}}
 const socNtfOk=()=>'Notification' in window&&Notification.permission==='granted';
-const socNtfBar=()=>socNtfOk()?'':`<button class="scwarn scntf" id="scNtf">🔔 Activez les notifications pour recevoir les messages et réponses même quand l'application est fermée</button>`;
+const socNtfBar=()=>'';
 async function socNtfOn(){
   if(isTWA()){toast('Autorisez les notifications pour Leks\'Academy, puis revenez dans l\'appli');apkIntent('on');return}
   if(!('Notification' in window)){toast(isIOS?'Sur iPhone : ajoutez d\'abord l\'appli à l\'écran d\'accueil (Partager › Sur l\'écran d\'accueil), puis ouvrez-la depuis l\'icône':'Ce navigateur ne permet pas les notifications');return}
