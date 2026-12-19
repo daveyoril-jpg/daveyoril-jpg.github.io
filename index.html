@@ -3453,6 +3453,7 @@ const socHead=(t,back)=>`<div class="rmh">${back?'<button class="cback" id="scBa
 function socRender(){
   const el=$('soc');if(!SOC.open)return;
   if(!SOC.tok||!SOC.me){el.innerHTML=socHead('Communauté')+socAuthHtml();return}
+  if(SOC.vmail)return socMailScreen();
   if(SOC.rcPend)return socRcScreen();
   const s=SOC.scr;
   if(s){if(s.k==='chat')return socChatScreen();if(s.k==='room')return socRoomScreen();if(s.k==='prof')return socProfScreen();if(s.k==='post')return socPostScreen();if(s.k==='crop')return socCropScreen();if(s.k==='mod'){el.innerHTML=socHead('Modération',1)+'<div class="rmbody" id="scBody"></div>';return socMod()}}
@@ -3469,7 +3470,8 @@ function socAuthHtml(){return `<div class="rmbody"><h2>La communauté Leks'Acade
   <p class="lead">Publiez, commentez, discutez en privé ou dans les salons, et retrouvez les étudiants et juristes près de chez vous.</p>
   <div class="sctabs two"><button data-sca="up" class="on">Créer un compte</button><button data-sca="in">Se connecter</button></div>
   <form id="scAuth" data-m="up" autocomplete="on">
-   <div class="dfield"><label for="scP">Pseudo</label><input id="scP" maxlength="20" autocomplete="username" autocapitalize="none" placeholder="ex. awa_ndiaye" required></div>
+   <div class="dfield" id="scPf"><label for="scP" id="scPL">Pseudo</label><input id="scP" maxlength="120" autocomplete="username" autocapitalize="none" placeholder="ex. awa_ndiaye" required></div>
+   <div class="dfield scup"><label for="scM">Adresse e-mail</label><input id="scM" type="email" maxlength="120" autocomplete="email" placeholder="ex. awa@gmail.com : un code de confirmation y sera envoyé" required></div>
    <div class="dfield scup"><label for="scN">Nom affiché</label><input id="scN" maxlength="40" autocomplete="name" placeholder="ex. Awa Ndiaye"></div>
    <div class="screc" hidden><div class="sctabs two" style="margin:12px 0 0"><button type="button" data-rm="code" class="on">Avec mon code</button><button type="button" data-rm="mail">Par e-mail</button></div></div>
    <div class="dfield screm" hidden><label for="scRM">Adresse e-mail du compte</label><div class="scrow2"><input id="scRM" type="email" maxlength="120" autocomplete="email"><button type="button" class="scb ok" id="scRMgo">Recevoir un code</button></div></div>
@@ -3479,19 +3481,18 @@ function socAuthHtml(){return `<div class="rmbody"><h2>La communauté Leks'Acade
    <div class="dfield scup"><label for="scY">Pays</label><input id="scY" maxlength="30" placeholder="ex. Gabon"></div>
    <div class="dfield scup"><label for="scE">Établissement (facultatif)</label><input id="scE" maxlength="90" list="ecl" autocomplete="off" placeholder="Tapez les premières lettres : Omar Bongo, UCAD…"></div>
    <div class="dfield scup"><label for="scH">Indice de mot de passe (facultatif)</label><input id="scH" maxlength="80" autocomplete="off" placeholder="Un rappel pour vous, jamais le mot de passe lui-même"></div>
-   <div class="dfield scup"><label for="scM">E-mail de récupération (facultatif)</label><input id="scM" type="email" maxlength="120" autocomplete="email" placeholder="pour recevoir un code si vous oubliez le mot de passe"></div>
    <label class="scok scup"><input type="checkbox" id="scOk"> J'accepte les règles de la communauté : respect, pas de harcèlement, pas de contenu choquant, pas de données personnelles d'autrui. Un profil signalé par plusieurs membres est masqué.</label>
    <button class="btn" type="submit" id="scGo">Créer mon compte</button>
   </form>
   <div class="scauthl"><button class="sclink" data-sca="rec" id="scForgot" hidden>Mot de passe oublié ?</button><button class="sclink" id="scHintB" hidden>Afficher mon indice</button></div><p class="dnote" id="scHintT" hidden></p>
   <p class="dnote" id="scRecNote" hidden>Saisissez le code de récupération que l'appli vous a donné à la création du compte. Si vous l'avez perdu, contactez l'administrateur de Leks'Academy : après vérification de votre identité, il peut vous remettre un code temporaire valable 24 heures.</p>
-  <p class="dnote">Votre progression (XP, tomes, sceaux) est conservée et sauvegardée sur votre compte : vous la retrouvez sur tous vos appareils. À l'inscription, l'appli vous donne un <b>code de récupération</b> : notez-le, il permet de choisir un nouveau mot de passe en cas d'oubli. Vous pouvez aussi ajouter un indice et une adresse e-mail. Le mot de passe est conservé sous forme d'empreinte chiffrée. Les publications et messages sont stockés sur le serveur Leks'Academy. Vous pouvez supprimer votre compte et toutes vos données à tout moment.</p></div>`}
+  <p class="dnote">Inscription avec votre adresse e-mail : un code de confirmation vous est envoyé aussitôt. Vous pourrez ensuite vous connecter avec votre pseudo ou votre adresse e-mail. Votre progression (XP, tomes, sceaux) est conservée et sauvegardée sur votre compte : vous la retrouvez sur tous vos appareils. À l'inscription, l'appli vous donne un <b>code de récupération</b> : notez-le, il permet de choisir un nouveau mot de passe en cas d'oubli. Vous pouvez aussi ajouter un indice et une adresse e-mail. Le mot de passe est conservé sous forme d'empreinte chiffrée. Les publications et messages sont stockés sur le serveur Leks'Academy. Vous pouvez supprimer votre compte et toutes vos données à tout moment.</p></div>`}
 function socAuthMode(m){const f=$('scAuth');if(!f)return;f.dataset.m=m;
   document.querySelectorAll('#soc [data-sca]').forEach(x=>x.classList.toggle('on',x.dataset.sca===m||(m==='rec'&&x.dataset.sca==='in')));
   f.querySelectorAll('.scup').forEach(x=>x.hidden=m!=='up');f.querySelectorAll('.screc').forEach(x=>x.hidden=m!=='rec');
   $('scForgot').hidden=m!=='in';$('scHintB').hidden=m!=='in';$('scHintT').hidden=true;$('scRecNote').hidden=m!=='rec';if(m!=='rec')document.querySelectorAll('#soc .screm').forEach(x=>x.hidden=true);
   $('scGo').textContent={up:'Créer mon compte',in:'Se connecter',rec:'Choisir ce nouveau mot de passe'}[m];
-  $('scWL').textContent=m==='rec'?'Nouveau mot de passe':'Mot de passe';$('scW').autocomplete=m==='in'?'current-password':'new-password'}
+  $('scWL').textContent=m==='rec'?'Nouveau mot de passe':'Mot de passe';$('scPL').textContent=m==='up'?'Pseudo (identifiant)':'Pseudo ou adresse e-mail';$('scP').placeholder=m==='up'?'ex. awa_ndiaye':'ex. awa_ndiaye ou awa@gmail.com';$('scM').required=m==='up';if(m!=='rec'){$('scPf').hidden=false;$('scP').required=true}else socRecMode(SOC.recMode||'code');$('scW').autocomplete=m==='in'?'current-password':'new-password'}
 function socRcScreen(){const c=SOC.rcPend;
   $('soc').innerHTML=socHead('Code de récupération')+`<div class="rmbody"><h2>Notez votre code de récupération</h2>
    <p class="lead">Il vous permettra de choisir un nouveau mot de passe si vous l'oubliez. Gardez-le en lieu sûr (carnet, capture d'écran, message à vous-même) et ne le donnez à personne.</p>
@@ -3818,9 +3819,18 @@ async function socPubAct(t){
   return false}
 
 function socPaysFromAcc(v){v=String(v||'').toLowerCase();const p=/gabon/.test(v)?'ga':/s[ée]n[ée]gal/.test(v)?'sn':'';if(p&&S.pays!==p)setPays(p)}
+/* ---------- confirmation de l'adresse e-mail juste après l'inscription ---------- */
+function socMailScreen(){const v=SOC.vmail,em=SOC.me&&SOC.me.em||'';
+  $('soc').innerHTML=socHead('Confirmez votre e-mail')+`<div class="rmbody"><h2>Vérifiez votre boîte e-mail</h2>
+   <p class="lead">${v.sent?`Un code à 6 chiffres vient d'être envoyé à <b>${esc(em)}</b>. Il est valable 30 minutes.`:`Nous n'avons pas pu envoyer le code à <b>${esc(em)}</b> pour l'instant. Touchez « Renvoyer le code » dans un moment.`}</p>
+   <p class="dnote">Pensez à regarder dans les courriers indésirables (Spam) et l'onglet Promotions.</p>
+   <div class="dfield"><label for="scVM">Code reçu</label><input id="scVM" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" style="font-size:26px;letter-spacing:.3em;text-align:center"></div>
+   <button class="btn" id="scVMgo" style="width:100%;margin-top:12px">Confirmer mon adresse</button>
+   <div class="rmrow" style="margin-top:10px"><button class="btn line" id="scVMre">Renvoyer le code</button><button class="btn line" id="scVMl">Plus tard</button></div>
+   <p class="dnote">Une adresse confirmée vous permet de récupérer votre compte en cas d'oubli du mot de passe.</p></div>`}
 /* ---------- récupération : indice, e-mail ---------- */
 SOC.recMode='code';
-function socRecMode(k){SOC.recMode=k;document.querySelectorAll('#soc [data-rm]').forEach(x=>x.classList.toggle('on',x.dataset.rm===k));document.querySelectorAll('#soc .screm').forEach(x=>x.hidden=k!=='mail');$('scRCL').textContent=k==='mail'?'Code reçu par e-mail':'Code de récupération'}
+function socRecMode(k){SOC.recMode=k;const pf=$('scPf');if(pf){pf.hidden=k==='mail';$('scP').required=k!=='mail'}const rm=$('scRM');if(rm)rm.required=k==='mail';document.querySelectorAll('#soc [data-rm]').forEach(x=>x.classList.toggle('on',x.dataset.rm===k));document.querySelectorAll('#soc .screm').forEach(x=>x.hidden=k!=='mail');$('scRCL').textContent=k==='mail'?'Code reçu par e-mail':'Code de récupération'}
 /* ---------- sauvegarde de la progression sur le compte ---------- */
 let socSyncH='';
 async function socSyncDown(){if(!SOC.tok)return;try{const j=await sapi('pget');
@@ -3842,9 +3852,10 @@ function welShow(){const w=$('wel');if(!w||SOC.tok)return;
   w.innerHTML=`<div class="welc" role="dialog" aria-modal="true" aria-labelledby="welT"><button class="welx" id="welX" aria-label="Plus tard">×</button>
    <h2 id="welT">Créez votre compte Leks'Academy</h2><p>30 secondes, gratuit. <b>Votre progression actuelle est conservée</b> et sauvegardée : retrouvez-la sur tous vos appareils, discutez avec la communauté et recevez les messages.</p>
    <form id="welF"><div class="dfield"><label for="wP">Identifiant (pseudo)</label><input id="wP" maxlength="20" autocomplete="username" autocapitalize="none" placeholder="ex. awa_ndiaye" required></div>
+   <div class="dfield"><label for="wM">Adresse e-mail</label><input id="wM" type="email" maxlength="120" autocomplete="email" placeholder="un code de confirmation y sera envoyé" required></div>
    <div class="dfield"><label for="wW">Mot de passe</label><input id="wW" type="password" minlength="8" maxlength="200" autocomplete="new-password" placeholder="8 caractères au moins" required></div>
    <div class="dfield"><label for="wH">Indice (facultatif)</label><input id="wH" maxlength="80" placeholder="Un rappel pour vous, jamais le mot de passe"></div>
-   <div class="dfield"><label for="wM">E-mail de récupération (facultatif)</label><input id="wM" type="email" maxlength="120" autocomplete="email"></div>
+
    <label class="scok"><input type="checkbox" id="welOk"> J'accepte les règles de la communauté (respect, pas de harcèlement ni de contenu choquant).</label>
    <button class="btn" id="wGo" style="width:100%;margin-top:12px">Créer mon compte</button></form>
    <div class="rmrow" style="margin-top:8px"><button class="btn line" id="welIn">J'ai déjà un compte</button><button class="btn line" id="welL">Plus tard</button></div></div>`;
@@ -3854,7 +3865,7 @@ $('wel').addEventListener('click',e=>{const t=e.target;
   if(t.id==='wel'||t.closest('#welX')||t.closest('#welL'))return welHide();
   if(t.closest('#welIn')){welHide();show('soc');setTimeout(()=>socAuthMode('in'),50)}});
 $('wel').addEventListener('submit',async e=>{e.preventDefault();if(!$('welOk').checked){toast('Acceptez les règles de la communauté');return}const b=$('wGo');b.disabled=true;
-  try{const j=await sapi('signup',{pseudo:$('wP').value,pwd:$('wW').value,hint:$('wH').value,em:$('wM').value.trim(),ok:1});SOC.tok=j.token;socSave();SOC.rcPend=j.rc;SOC.tab='pr';
+  try{const j=await sapi('signup',{pseudo:$('wP').value,pwd:$('wW').value,hint:$('wH').value,em:$('wM').value.trim(),ok:1});SOC.tok=j.token;socSave();SOC.rcPend=j.rc;SOC.tab='pr';if(j.me&&j.me.em&&!j.me.emv)SOC.vmail={sent:!!j.mailSent};
     try{localStorage.setItem('lk.welok','1')}catch(_){}welHide();show('soc');socRefresh();socLive();socPushLink();socBadge();socSyncUp(true);toast('Compte créé ✓ Notez votre code de récupération')}
   catch(x){toast(x.message);b.disabled=false}});
 function welMaybe(){try{const last=+localStorage.getItem('lk.welask')||0;if(!SOC.tok&&!localStorage.getItem('lk.welok')&&Date.now()-last>2*864e5&&location.hash!=='#communaute'&&!document.querySelector('#play.on')&&!document.getElementById('splash'))welShow()}catch(e){}}
@@ -3915,8 +3926,11 @@ $('soc').addEventListener('click',async e=>{const t=e.target;
   const pf=t.closest('[data-prof]');if(pf&&!t.closest('button:not([data-prof])')){const id=pf.dataset.prof;if(SOC.scr&&SOC.scr.k==='prof'&&SOC.scr.id===id)return;return socGo({k:'prof',id,u:null})}
   if(t.closest('#scAdmGo')){try{await sapi('modclaim',{code:$('scAdm').value});toast('Modération activée sur ce compte');socRender()}catch(x){toast(x.message)}return}
   if(t.closest('#scNtf'))return socNtfOn();
+  if(t.closest('#scVMgo')){const b=t.closest('#scVMgo');b.disabled=true;try{await sapi('verifymail',{code:$('scVM').value});SOC.vmail=null;toast('Adresse e-mail confirmée ✓');socRender()}catch(x){toast(x.message);b.disabled=false}return}
+  if(t.closest('#scVMre')){try{await sapi('resendmail');SOC.vmail={sent:true};socRender();toast('Nouveau code envoyé')}catch(x){toast(x.message)}return}
+  if(t.closest('#scVMl')){SOC.vmail=null;socRender();toast('Vous pourrez confirmer plus tard dans Profil › E-mail de récupération');return}
   const rmb=t.closest('[data-rm]');if(rmb)return socRecMode(rmb.dataset.rm);
-  if(t.closest('#scRMgo')){const b=t.closest('#scRMgo');b.disabled=true;try{await sapi('forgotmail',{pseudo:$('scP').value,em:$('scRM').value.trim()});toast('Si l\'adresse correspond au compte, un code vient d\'être envoyé (vérifiez aussi les indésirables)')}catch(x){toast(x.message)}b.disabled=false;return}
+  if(t.closest('#scRMgo')){const b=t.closest('#scRMgo');b.disabled=true;try{await sapi('forgotmail',{em:$('scRM').value.trim()});toast('Si l\'adresse correspond au compte, un code vient d\'être envoyé (vérifiez aussi les indésirables)')}catch(x){toast(x.message)}b.disabled=false;return}
   if(t.closest('#scHintB')){try{const j=await sapi('hint',{pseudo:$('scP').value});const h=$('scHintT');h.hidden=false;h.textContent=j.hint?'Indice : '+j.hint:'Aucun indice pour ce pseudo.'}catch(x){toast(x.message)}return}
   if(t.closest('#scHgo')){try{await sapi('sethint',{hint:$('scHN').value,pwd:$('scHW').value});toast('Indice enregistré');socProfile()}catch(x){toast(x.message)}return}
   if(t.closest('#scMAgo')){try{const j=await sapi('setmail',{em:$('scMA').value.trim()});toast(j.sent?'Code de confirmation envoyé par e-mail':'Adresse enregistrée. La confirmation par e-mail sera possible dès l\'activation du service.');socProfile()}catch(x){toast(x.message)}return}
@@ -3956,8 +3970,8 @@ $('soc').addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   if(f.id!=='scAuth')return;const m=f.dataset.m,btn=$('scGo');
   if(m==='up'&&!$('scOk').checked){toast('Acceptez les règles de la communauté');return}
   btn.disabled=true;
-  try{const j=await sapi(m==='up'?'signup':m==='in'?'login':'recover',m==='up'?{pseudo:$('scP').value,pwd:$('scW').value,nom:$('scN').value,niv:$('scL').value,pays:$('scY').value,ec:$('scE').value,hint:$('scH').value,em:$('scM').value.trim(),ok:1}:m==='in'?{pseudo:$('scP').value,pwd:$('scW').value}:{pseudo:$('scP').value,code:$('scRC').value,pwd:$('scW').value});
-    SOC.tok=j.token;socSave();SOC.tab=m==='up'?'pr':'fil';if(j.rc)SOC.rcPend=j.rc;
+  try{const j=await sapi(m==='up'?'signup':m==='in'?'login':'recover',m==='up'?{pseudo:$('scP').value,pwd:$('scW').value,nom:$('scN').value,niv:$('scL').value,pays:$('scY').value,ec:$('scE').value,hint:$('scH').value,em:$('scM').value.trim(),ok:1}:m==='in'?{pseudo:$('scP').value,pwd:$('scW').value}:{pseudo:SOC.recMode==='mail'?$('scRM').value.trim():$('scP').value,code:$('scRC').value,pwd:$('scW').value});
+    SOC.tok=j.token;socSave();SOC.tab=m==='up'?'pr':'fil';if(j.rc)SOC.rcPend=j.rc;if(m==='up'&&j.me&&j.me.em&&!j.me.emv)SOC.vmail={sent:!!j.mailSent};
     if(m==='up')socPaysFromAcc($('scY').value);
     toast(m==='up'?'Bienvenue ! Notez votre code de récupération':m==='in'?'Connecté':'Nouveau mot de passe enregistré');socRender();socRefresh();socLive();socPushLink();socBadge();socSyncDown();try{localStorage.setItem('lk.welok','1')}catch(_){}}
   catch(x){toast(x.message)}finally{btn.disabled=false}});
