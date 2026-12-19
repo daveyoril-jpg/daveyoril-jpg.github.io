@@ -3454,6 +3454,7 @@ function socRender(){
   const el=$('soc');if(!SOC.open)return;
   if(!SOC.tok||!SOC.me){el.innerHTML=socHead('Communauté')+socAuthHtml();return}
   if(SOC.vmail)return socMailScreen();
+  if(SOC.me&&!SOC.me.em&&!SOC.rcPend)return socNeedMail();
   if(SOC.rcPend)return socRcScreen();
   const s=SOC.scr;
   if(s){if(s.k==='chat')return socChatScreen();if(s.k==='room')return socRoomScreen();if(s.k==='prof')return socProfScreen();if(s.k==='post')return socPostScreen();if(s.k==='crop')return socCropScreen();if(s.k==='mod'){el.innerHTML=socHead('Modération',1)+'<div class="rmbody" id="scBody"></div>';return socMod()}}
@@ -3803,7 +3804,13 @@ async function socModPub(){const L=$('scML');if(!L)return;
    <div id="pqO"><div class="dfield"><label>Réponses (la bonne d'abord)</label>${[1,2,3,4].map(i=>`<input id="pqO${i}" maxlength="200" placeholder="${i===1?'✓ Bonne réponse':'Mauvaise réponse '+(i-1)}">`).join('')}</div></div>
    <div id="pqV" hidden><div class="dfield"><label for="pqA">L'affirmation est…</label><select id="pqA"><option value="1">Vraie</option><option value="0">Fausse</option></select></div></div>
    <div class="dfield"><label for="pqX">Explication et source</label><textarea id="pqX" class="sctxa" maxlength="700" rows="3" placeholder="ex. Article 42 de la Constitution gabonaise : …"></textarea></div>
-   <button class="btn" id="pqGo" style="margin-top:12px">Publier la question</button><div id="pqL"></div>`;
+   <button class="btn" id="pqGo" style="margin-top:12px">Publier la question</button><div id="pqL"></div>
+   <h3 class="rmt" style="margin-top:28px">Envoyer une notification</h3><p class="dnote">Arrive sur les téléphones même application fermée (pour les utilisateurs qui ont activé les notifications). À utiliser avec modération.</p>
+   <div class="dfield"><label for="pnT">Titre</label><input id="pnT" maxlength="80" placeholder="ex. Nouveau : le Code de la sécurité sociale du Sénégal"></div>
+   <div class="dfield"><label for="pnB">Message</label><textarea id="pnB" class="sctxa" maxlength="240" rows="2"></textarea></div>
+   <div class="rmrow"><div class="dfield"><label for="pnC">Destinataires</label><select id="pnC"><option value="noemail">Comptes sans adresse e-mail</option><option value="accounts">Tous les comptes</option><option value="all">Tous les utilisateurs (comptes et abonnés)</option></select></div>
+   <div class="dfield"><label for="pnU">Ouvre</label><select id="pnU"><option value="soc">La communauté</option><option value="home">L'accueil</option></select></div></div>
+   <button class="btn" id="pnGo" style="margin-top:12px">Envoyer la notification</button>`;
   socPubLists()}
 async function socPubLists(){
   try{const [v,q]=await Promise.all([sapi('veille'),sapi('quizlive')]);VE.news=v.l;
@@ -3811,6 +3818,7 @@ async function socPubLists(){
     if(a)a.innerHTML=v.l.length?`<ul class="sclist">${v.l.map(n=>`<li><span class="scav schash">${esc((VEP[n.p]||VEP.in)[0].slice(0,2))}</span><span><b>${esc(n.ti)}</b><small>${esc(veDate(n.d))}${n.src?' · '+esc(n.src):''}</small></span><span class="scbtns"><button class="scb warn" data-delve="${n.i}">Retirer</button></span></li>`).join('')}</ul>`:'<p class="dnote">Aucune actualité publiée.</p>';
     if(b)b.innerHTML=q.l.length?`<ul class="sclist">${q.l.map(x=>`<li><span class="scav schash">${x.t==='vf'?'V/F':'?'}</span><span><b>${esc(x.q)}</b><small>${esc((T[x.w]||{n:x.w}).n)}</small></span><span class="scbtns"><button class="scb warn" data-delqz="${x.i}">Retirer</button></span></li>`).join('')}</ul>`:'<p class="dnote">Aucune question publiée.</p>'}catch(e){toast(e.message)}}
 async function socPubAct(t){
+  if(t.closest('#pnGo')){const b=t.closest('#pnGo');if(!confirm('Envoyer cette notification ?'))return true;b.disabled=true;try{const j=await sapi('modpush',{title:$('pnT').value,body:$('pnB').value,target:$('pnC').value,url:$('pnU').value});toast(`Notification envoyée à ${j.ok} appareil${j.ok>1?'s':''} sur ${j.total}`)}catch(e){toast(e.message)}b.disabled=false;return true}
   if(t.closest('#pvGo')){const b=t.closest('#pvGo');b.disabled=true;try{await sapi('modveille',{d:$('pvD').value,p:$('pvP').value,ti:$('pvT').value,x:$('pvX').value,u:$('pvU').value.trim(),src:$('pvS').value});toast('Actualité publiée');['pvT','pvX','pvU','pvS'].forEach(i=>$(i).value='');socPubLists()}catch(e){toast(e.message)}b.disabled=false;return true}
   if(t.closest('#pqGo')){const b=t.closest('#pqGo'),vf=$('pqT').value==='vf';b.disabled=true;
     try{await sapi('modquiz',{w:$('pqW').value,t:vf?'vf':'qcm',q:$('pqQ').value,o:[1,2,3,4].map(i=>$('pqO'+i).value),a:$('pqA').value==='1',x:$('pqX').value});toast('Question publiée');['pqQ','pqX','pqO1','pqO2','pqO3','pqO4'].forEach(i=>$(i).value='');socPubLists();liveLoad()}catch(e){toast(e.message)}b.disabled=false;return true}
@@ -3819,6 +3827,18 @@ async function socPubAct(t){
   return false}
 
 function socPaysFromAcc(v){v=String(v||'').toLowerCase();const p=/gabon/.test(v)?'ga':/s[ée]n[ée]gal/.test(v)?'sn':'';if(p&&S.pays!==p)setPays(p)}
+/* ---------- comptes créés avant l'obligation de l'e-mail : compléter le profil pour continuer ---------- */
+function socNeedMail(){
+  $('soc').innerHTML=socHead('Complétez votre profil')+`<div class="rmbody"><h2>Une dernière étape, @${esc(SOC.me.p)}</h2>
+   <p class="lead">Pour continuer à utiliser la communauté et sécuriser votre compte, ajoutez votre adresse e-mail. Un code de confirmation vous sera envoyé.</p>
+   <ul class="scinfo"><li>Retrouvez votre compte si vous oubliez le mot de passe.</li><li>Connectez-vous avec votre pseudo ou votre e-mail.</li><li>Votre adresse n'est jamais montrée aux autres membres.</li></ul>
+   <div class="dfield"><label for="scNM">Adresse e-mail</label><input id="scNM" type="email" maxlength="120" autocomplete="email" placeholder="ex. awa@gmail.com"></div>
+   <button class="btn" id="scNMgo" style="width:100%;margin-top:12px">Recevoir mon code</button>
+   <button class="btn line" id="scOut" style="width:100%;margin-top:10px">Se déconnecter</button>
+   <p class="dnote">Votre progression, vos contacts et vos messages sont conservés.</p></div>`}
+function socNeedMailSheet(){try{if(!SOC.tok||!SOC.me||SOC.me.em)return;const k='lk.needmail',last=+localStorage.getItem(k)||0;if(Date.now()-last<864e5||document.querySelector('#play.on'))return;localStorage.setItem(k,Date.now());
+  const w=$('wel');w.innerHTML=`<div class="welc" role="dialog" aria-modal="true"><button class="welx" id="welX" aria-label="Plus tard">×</button><h2>Complétez votre profil</h2><p>Bonjour <b>@${esc(SOC.me.p)}</b> ! Ajoutez votre adresse e-mail pour continuer à utiliser la communauté et pouvoir récupérer votre compte. 30 secondes.</p><button class="btn" id="welNM" style="width:100%;margin-top:12px">Ajouter mon e-mail</button><button class="btn line" id="welL" style="width:100%;margin-top:8px">Plus tard</button></div>`;
+  w.hidden=false;requestAnimationFrame(()=>w.classList.add('on'))}catch(e){}}
 /* ---------- confirmation de l'adresse e-mail juste après l'inscription ---------- */
 function socMailScreen(){const v=SOC.vmail,em=SOC.me&&SOC.me.em||'';
   $('soc').innerHTML=socHead('Confirmez votre e-mail')+`<div class="rmbody"><h2>Vérifiez votre boîte e-mail</h2>
@@ -3863,12 +3883,13 @@ function welShow(){const w=$('wel');if(!w||SOC.tok)return;
 function welHide(){const w=$('wel');w.classList.remove('on');setTimeout(()=>{w.hidden=true;w.innerHTML=''},250);try{localStorage.setItem('lk.welask',Date.now())}catch(e){}}
 $('wel').addEventListener('click',e=>{const t=e.target;
   if(t.id==='wel'||t.closest('#welX')||t.closest('#welL'))return welHide();
-  if(t.closest('#welIn')){welHide();show('soc');setTimeout(()=>socAuthMode('in'),50)}});
+  if(t.closest('#welIn')){welHide();show('soc');setTimeout(()=>socAuthMode('in'),50)}
+  if(t.closest('#welNM')){welHide();show('soc')}});
 $('wel').addEventListener('submit',async e=>{e.preventDefault();if(!$('welOk').checked){toast('Acceptez les règles de la communauté');return}const b=$('wGo');b.disabled=true;
   try{const j=await sapi('signup',{pseudo:$('wP').value,pwd:$('wW').value,hint:$('wH').value,em:$('wM').value.trim(),ok:1});SOC.tok=j.token;socSave();SOC.rcPend=j.rc;SOC.tab='pr';if(j.me&&j.me.em&&!j.me.emv)SOC.vmail={sent:!!j.mailSent};
     try{localStorage.setItem('lk.welok','1')}catch(_){}welHide();show('soc');socRefresh();socLive();socPushLink();socBadge();socSyncUp(true);toast('Compte créé ✓ Notez votre code de récupération')}
   catch(x){toast(x.message);b.disabled=false}});
-function welMaybe(){try{const last=+localStorage.getItem('lk.welask')||0;if(!SOC.tok&&!localStorage.getItem('lk.welok')&&Date.now()-last>2*864e5&&location.hash!=='#communaute'&&!document.querySelector('#play.on')&&!document.getElementById('splash'))welShow()}catch(e){}}
+function welMaybe(){if(SOC.tok){setTimeout(socNeedMailSheet,1500);return}try{const last=+localStorage.getItem('lk.welask')||0;if(!SOC.tok&&!localStorage.getItem('lk.welok')&&Date.now()-last>2*864e5&&location.hash!=='#communaute'&&!document.querySelector('#play.on')&&!document.getElementById('splash'))welShow()}catch(e){}}
 if(!document.getElementById('splash'))setTimeout(welMaybe,2500);
 /* ---------- tableau de bord (modération) ---------- */
 const regionName=(()=>{try{const d=new Intl.DisplayNames(['fr'],{type:'region'});return c=>c&&c!=='??'?(d.of(c)||c):'Inconnu'}catch(e){return c=>c}})();
@@ -3926,6 +3947,7 @@ $('soc').addEventListener('click',async e=>{const t=e.target;
   const pf=t.closest('[data-prof]');if(pf&&!t.closest('button:not([data-prof])')){const id=pf.dataset.prof;if(SOC.scr&&SOC.scr.k==='prof'&&SOC.scr.id===id)return;return socGo({k:'prof',id,u:null})}
   if(t.closest('#scAdmGo')){try{await sapi('modclaim',{code:$('scAdm').value});toast('Modération activée sur ce compte');socRender()}catch(x){toast(x.message)}return}
   if(t.closest('#scNtf'))return socNtfOn();
+  if(t.closest('#scNMgo')){const b=t.closest('#scNMgo');b.disabled=true;try{const j=await sapi('setmail',{em:$('scNM').value.trim()});SOC.vmail={sent:!!j.sent};socRender()}catch(x){toast(x.message);b.disabled=false}return}
   if(t.closest('#scVMgo')){const b=t.closest('#scVMgo');b.disabled=true;try{await sapi('verifymail',{code:$('scVM').value});SOC.vmail=null;toast('Adresse e-mail confirmée ✓');socRender()}catch(x){toast(x.message);b.disabled=false}return}
   if(t.closest('#scVMre')){try{await sapi('resendmail');SOC.vmail={sent:true};socRender();toast('Nouveau code envoyé')}catch(x){toast(x.message)}return}
   if(t.closest('#scVMl')){SOC.vmail=null;socRender();toast('Vous pourrez confirmer plus tard dans Profil › E-mail de récupération');return}
