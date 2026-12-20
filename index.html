@@ -3437,7 +3437,13 @@ async function sapi(act,body){
   if(!r.ok)throw new Error(j.error||'Erreur du serveur.');
   if(j.me){SOC.me=j.me;socSave()}
   return j}
-function socLoggedOut(){SOC.tok='';SOC.me=null;SOC.conv=[];SOC.rqs=[];SOC.unread=SOC.req=SOC.unrq=SOC.modn=0;SOC.scr=null;SOC.stack=[];SOC.feed={l:[],next:'',ok:false};socSave();socStopLive();socBadge()}
+/* statut de modérateur relu sur le serveur : le profil gardé sur le téléphone peut dater d'avant l'activation faite sur un autre appareil */
+let socAdmT=0;
+async function socAdmCheck(force){if(!SOC.tok||!SOC.me||(!force&&Date.now()-socAdmT<6e5))return;socAdmT=Date.now();
+  let r;try{r=await fetch(SAPI+'modstats',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+SOC.tok},body:'{}'})}catch(e){return}
+  const v=r.ok?1:r.status===403?0:-1;if(v<0||!SOC.me||!!SOC.me.adm===!!v)return;
+  SOC.me.adm=!!v;socSave();socBadge();if(SOC.open&&!SOC.scr){if(SOC.tab==='pr')socRender();else socTabs()}}
+function socLoggedOut(){socAdmT=0;SOC.teamOk=undefined;SOC.tok='';SOC.me=null;SOC.conv=[];SOC.rqs=[];SOC.unread=SOC.req=SOC.unrq=SOC.modn=0;SOC.scr=null;SOC.stack=[];SOC.feed={l:[],next:'',ok:false};socSave();socStopLive();socBadge()}
 const SNIV=['L1','L2','L3','M1','M2','Doctorat','Professionnel','Autre'];
 const socName=u=>u.n||'@'+u.p;
 const socVb=v=>v?`<i class="scver" title="Compte vérifié : ${esc(v)}">✓</i>`:'';
@@ -3515,7 +3521,7 @@ function socRcScreen(){const c=SOC.rcPend;
    <button class="btn" id="scRcGo" disabled>Continuer</button></div>`}
 
 /* ---------- rafraîchissement ---------- */
-async function socRefresh(){if(!SOC.tok)return;try{const j=await sapi('poll');Object.assign(SOC,{conv:j.conv,rqs:j.rqs,req:j.req,unread:j.unread,unrq:j.unrq,modn:j.modn||0});socBadge();
+async function socRefresh(){if(!SOC.tok)return;try{const j=await sapi('poll');Object.assign(SOC,{conv:j.conv,rqs:j.rqs,req:j.req,unread:j.unread,unrq:j.unrq,modn:j.modn||0});socBadge();socAdmCheck();
   if(SOC.open&&!SOC.scr&&!SOC.rcPend){socTabs();if(SOC.tab==='msg')socMsgList()}}catch(e){}}
 
 /* ---------- fil d'actualité ---------- */
@@ -3749,7 +3755,7 @@ async function socNtfOn(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SOC.tok&&socNtfOk()&&Date.now()-(+localStorage.getItem('lk.pushok')||0)>6*3600e3)socPushLink();if(!document.hidden&&SOC.open&&!SOC.scr&&socNtfOk()&&document.getElementById('scNtf'))socRender()});
 
 /* ---------- modération (comptes administrateurs) ---------- */
-const MODLBL={hide:'Profil masqué',unhide:'Profil réaffiché',ban:'Compte suspendu',unban:'Compte rétabli',delphoto:'Photo retirée',clear:'Nom et présentation effacés',erase:'Compte supprimé',done:'Signalement classé',reopen:'Signalement rouvert',reset:'Code temporaire créé',unverify:'Badge retiré'};
+const MODLBL={hide:'Profil masqué',unhide:'Profil réaffiché',ban:'Compte suspendu',unban:'Compte rétabli',delphoto:'Photo retirée',clear:'Nom et présentation effacés',erase:'Compte supprimé',done:'Signalement classé',reopen:'Signalement rouvert',reset:'Code temporaire créé',unverify:'Badge retiré',mkmod:'Membre nommé modérateur',rmmod:'Retiré de la modération'};
 function socModCard(u,reps){const fl=[u.ban?'<i class="scflag ban">Suspendu</i>':'',u.hid&&!u.ban?'<i class="scflag">Masqué</i>':'',u.adm?'<i class="scflag ok">Modérateur</i>':''].join('');
   const keys=(reps||[]).map(r=>r.k).join(',');
   return `<article class="scmod" data-uid="${u.id}">
@@ -3760,18 +3766,20 @@ function socModCard(u,reps){const fl=[u.ban?'<i class="scflag ban">Suspendu</i>'
    <div class="scmb">${u.gone?'':`${u.hid?'<button class="scb" data-ma="unhide">Réafficher</button>':'<button class="scb" data-ma="hide">Masquer</button>'}
      ${u.ban?'<button class="scb" data-ma="unban">Rétablir le compte</button>':'<button class="scb warn" data-ma="ban">Suspendre</button>'}
      ${u.ph?'<button class="scb" data-ma="delphoto">Retirer la photo</button>':''}${u.n||u.b?'<button class="scb" data-ma="clear">Effacer nom et présentation</button>':''}
-     <button class="scb" data-ma="reset">Code de réinitialisation</button>${u.v?'<button class="scb" data-ma="unverify">Retirer le badge ✓</button>':''}<button class="scb warn" data-ma="erase">Supprimer le compte</button>`}
+     <button class="scb" data-ma="reset">Code de réinitialisation</button>${SOC.teamOk&&!u.ban&&!u.own&&u.id!==(SOC.me&&SOC.me.id)?(u.adm?'<button class="scb warn" data-ma="rmmod">Retirer de la modération</button>':'<button class="scb ok" data-ma="mkmod">🛡️ Nommer modérateur</button>'):''}${u.v?'<button class="scb" data-ma="unverify">Retirer le badge ✓</button>':''}<button class="scb warn" data-ma="erase">Supprimer le compte</button>`}
      ${keys?(reps.every(r=>r.done)?`<button class="scb" data-ma="reopen" data-k="${keys}">Rouvrir</button>`:`<button class="scb ok" data-ma="done" data-k="${keys}">Classer le signalement</button>`):''}</div></article>`}
 async function socMod(){const b=$('scBody');
   b.innerHTML=`<div class="scstats" id="scStats"></div>
    <div class="dfield"><label for="scMQ">Rechercher un membre</label><input id="scMQ" maxlength="21" autocapitalize="none" autocomplete="off" placeholder="@pseudo"></div><div id="scMRes"></div>
-   <div class="sctabs two scmodt" style="margin-top:16px;grid-template-columns:repeat(5,1fr)"><button data-mf="0" class="${SOC.modAll===false?'on':''}">Signalements</button><button data-mf="1" class="${SOC.modAll===true?'on':''}">Historique</button><button data-mf="v" class="${SOC.modAll==='v'?'on':''}">Vérifications<i class="bdg" id="scVn2" hidden></i></button><button data-mf="pub" class="${SOC.modAll==='pub'?'on':''}">Publier</button><button data-mf="st" class="${SOC.modAll==='st'?'on':''}">Statistiques</button></div>
+   <div class="sctabs two scmodt" style="margin-top:16px;grid-template-columns:repeat(3,1fr)"><button data-mf="0" class="${SOC.modAll===false?'on':''}">Signalements</button><button data-mf="1" class="${SOC.modAll===true?'on':''}">Historique</button><button data-mf="v" class="${SOC.modAll==='v'?'on':''}">Vérifications<i class="bdg" id="scVn2" hidden></i></button><button data-mf="pub" class="${SOC.modAll==='pub'?'on':''}">Publier</button><button data-mf="st" class="${SOC.modAll==='st'?'on':''}">Statistiques</button><button data-mf="eq" class="${SOC.modAll==='eq'?'on':''}">Équipe</button></div>
    <div id="scML"><p class="rmwait">Chargement…</p></div>
    <p class="dnote">La modération ne donne pas accès aux messages privés. Un profil suspendu ne peut plus se connecter. Un profil signalé par trois membres est masqué automatiquement en attendant votre décision. Vous pouvez supprimer toute publication ou tout message de salon depuis son bouton ⋯. « Code de réinitialisation » crée un code valable 24 h à remettre au membre qui a perdu son mot de passe, après avoir vérifié son identité.</p>`;
   sapi('modstats').then(j=>{const e=$('scStats');if(e)e.innerHTML=`<span><b>${j.users}</b>membres</span><span><b>${j.near}</b>visibles à proximité</span><span><b>${j.reports}</b>signalements</span>`;const v=$('scVn2');if(v&&j.ver){v.hidden=false;v.textContent=j.ver}}).catch(()=>{});
   if(SOC.modAll==='v')return socModVer();
   if(SOC.modAll==='pub')return socModPub();
   if(SOC.modAll==='st')return socModStats();
+  if(SOC.modAll==='eq')return socModTeam();
+  if(SOC.teamOk===undefined)sapi('modteam').then(()=>{SOC.teamOk=true}).catch(()=>{SOC.teamOk=false});
   try{const j=await sapi('modlist',{all:SOC.modAll});SOC.modn=j.open;const L=$('scML');if(!L)return;
     L.innerHTML=j.g.length?j.g.map(g=>socModCard(g.u,g.r)).join(''):`<p class="rmwait">${SOC.modAll?'Aucun signalement pour le moment.':'Aucun signalement à traiter. 👍'}</p>`}
   catch(e){const L=$('scML');if(L)L.innerHTML=`<p class="rmwait">${esc(e.message)}</p>`}}
@@ -3779,13 +3787,23 @@ let scMQT=null;
 async function socModSearch(q){const r=$('scMRes');if(!r)return;q=q.trim().replace(/^@/,'').toLowerCase();if(!q){r.innerHTML='';return}
   try{const j=await sapi('modsearch',{q});if($('scMRes'))r.innerHTML=j.r.length?j.r.map(u=>socModCard(u)).join(''):'<p class="dnote">Aucun membre.</p>'}catch(e){r.innerHTML=`<p class="dnote">${esc(e.message)}</p>`}}
 async function socModAct(btn){const act=btn.dataset.ma,card=btn.closest('[data-uid]'),id=card.dataset.uid;
-  const ask={ban:'Suspendre ce compte ? Il sera déconnecté et ne pourra plus se reconnecter.',erase:'Supprimer définitivement ce compte, sa photo, ses contacts, ses publications et ses conversations ?',reset:'Créer un code temporaire (24 h) pour que ce membre choisisse un nouveau mot de passe ? Ne le remettez qu\'après avoir vérifié son identité.'}[act];
+  const ask={mkmod:'Nommer ce membre modérateur ? Il aura accès à tout l\'espace de modération : signalements, suspensions, vérifications, publications et statistiques. Vous pourrez lui retirer ce rôle à tout moment.',rmmod:'Retirer ce membre de la modération ? Il perdra l\'accès à cet espace.',ban:'Suspendre ce compte ? Il sera déconnecté et ne pourra plus se reconnecter.',erase:'Supprimer définitivement ce compte, sa photo, ses contacts, ses publications et ses conversations ?',reset:'Créer un code temporaire (24 h) pour que ce membre choisisse un nouveau mot de passe ? Ne le remettez qu\'après avoir vérifié son identité.'}[act];
   if(ask&&!confirm(ask))return;btn.disabled=true;
   try{const j=act==='unverify'?await sapi('modveract',{id,act}):await sapi('modact',act==='done'||act==='reopen'?{act,keys:btn.dataset.k.split(',')}:{act,id});toast(MODLBL[act]);
     if(j.code){prompt('Code temporaire à transmettre au membre (valable 24 h). Il le saisit dans « Se connecter », puis « Mot de passe oublié ? » :',j.code)}
     const q=$('scMQ')&&$('scMQ').value.trim();if(q&&card.closest('#scMRes'))socModSearch(q);else socMod()}
   catch(e){btn.disabled=false;toast(e.message)}}
 
+async function socModTeam(){const L=$('scML');if(!L)return;
+  try{const j=await sapi('modteam');SOC.teamOk=true;if(!$('scML'))return;const me=SOC.me||{};
+    L.innerHTML=`<h3 class="rmt">Modérateurs (${j.l.length})</h3>
+     ${j.l.map(u=>`<article class="scmod" data-uid="${u.id}"><div class="scmh" data-prof="${u.id}">${socAv(u)}<div><b>${socNm(u)}</b><small>@${esc(u.p)}${u.own?' · administrateur principal':''}${u.id===me.id?' · vous':''}${u.at?' · depuis le '+new Date(u.at).toLocaleDateString('fr-FR'):''}</small></div></div>
+       ${u.own||u.id===me.id?'':'<div class="scmb"><button class="scb warn" data-ma="rmmod">Retirer de la modération</button></div>'}</article>`).join('')}
+     <h3 class="rmt">Nommer un modérateur</h3>
+     <p class="dnote">Tapez son @pseudo dans « Rechercher un membre », en haut de cet écran, puis touchez « 🛡️ Nommer modérateur » sur sa fiche. Il voit la modération dès qu'il rouvre l'application, sans code à saisir.</p>
+     <h3 class="rmt">Ce que peut faire un modérateur</h3>
+     <p class="dnote">Traiter les signalements, masquer, suspendre ou supprimer un compte, créer un code de réinitialisation, vérifier les comptes, publier la veille et les questions du moment, voir les statistiques, et nommer ou retirer d'autres modérateurs. L'administrateur principal ne peut pas être retiré. Le code administrateur reste sur le serveur et n'est jamais affiché.</p>`}
+  catch(e){const L2=$('scML');if(L2)L2.innerHTML=`<p class="rmwait">La gestion de l'équipe n'est pas encore active sur le serveur.</p><p class="dnote">${esc(e.message)}</p>`}}
 async function socModVer(){const L=$('scML');if(!L)return;
   try{const j=await sapi('modver');if(!$('scML'))return;
     L.innerHTML=j.l.length?j.l.map(r=>`<article class="scmod" data-uid="${r.u.id}"><div class="scmh" data-prof="${r.u.id}">${socAv(r.u)}<div><b>${socNm(r.u)}</b><small>@${esc(r.u.p)} · demande du ${new Date(r.at).toLocaleDateString('fr-FR')}</small></div></div>
@@ -3935,7 +3953,7 @@ $('soc').addEventListener('click',async e=>{const t=e.target;
   if(t.closest('[data-mod]'))return socGo({k:'mod'});
   if(SOC.modAll==='pub'&&SOC.scr&&SOC.scr.k==='mod'&&await socPubAct(t))return;
   const ma=t.closest('[data-ma]');if(ma)return socModAct(ma);
-  const mf=t.closest('[data-mf]');if(mf){const v=mf.dataset.mf;SOC.modAll=['v','pub','st'].includes(v)?v:v==='1';return socMod()}
+  const mf=t.closest('[data-mf]');if(mf){const v=mf.dataset.mf;SOC.modAll=['v','pub','st','eq'].includes(v)?v:v==='1';return socMod()}
   const sd=t.closest('[data-std]');if(sd){SOC.stDays=+sd.dataset.std;return socModStats()}
   const um=t.closest('[data-umenu]');if(um)return socUserMenu(um.dataset.umenu);
   const rq=t.closest('[data-rq]');if(rq){const id=SOC.scr.u.id,act=rq.dataset.rq;
