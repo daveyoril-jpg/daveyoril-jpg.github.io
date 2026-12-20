@@ -3467,7 +3467,7 @@ function cbOpen(inp){cbClose();const l=cbItems(inp),fd=inp.closest('.dfield');if
   const box=document.createElement('div');box.className='cbl';box.setAttribute('role','listbox');
   box.innerHTML=l.length?l.map((x,i)=>`<button type="button" role="option" data-cbv="${esc(x.v)}"${cbN(x.v)===cbN(inp.value)?' class="on"':''}><b>${esc(x.v)}</b>${x.s?`<small>${esc(x.s)}</small>`:''}</button>`).join('')
     :`<p>${inp.dataset.cbx==='ec'?'Aucun établissement trouvé. Vous pouvez écrire son nom librement.':'Aucun pays trouvé.'}</p>`;
-  fd.appendChild(box);inp.setAttribute('aria-expanded','true');const on=box.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}
+  fd.appendChild(box);inp.setAttribute('aria-expanded','true');const on=box.querySelector('.on');if(on)box.scrollTop=on.offsetTop-4;requestAnimationFrame(()=>{try{box.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}})}
 function cbClose(){document.querySelectorAll('.cbl').forEach(b=>{const i=b.parentNode.querySelector('[data-cbx]');if(i)i.setAttribute('aria-expanded','false');b.remove()})}
 document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('input[data-cbx]'))cbOpen(t);else if(!t.closest||!t.closest('.cbl'))cbClose()});
 document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('input[data-cbx]'))cbOpen(t)});
@@ -3524,7 +3524,7 @@ function socAuthHtml(){return `<div class="rmbody"><h2>La communauté Leks'Acade
   <div class="sctabs two"><button data-sca="up" class="on">Créer un compte</button><button data-sca="in">Se connecter</button></div>
   <form id="scAuth" data-m="up" autocomplete="on">
    <div class="dfield" id="scPf"><label for="scP" id="scPL">Pseudo</label><input id="scP" maxlength="120" autocomplete="username" autocapitalize="none" placeholder="ex. awa_ndiaye" required></div>
-   <div class="dfield scup"><label for="scM">Adresse e-mail</label><input id="scM" type="email" maxlength="120" autocomplete="email" placeholder="ex. awa@gmail.com : un code de confirmation y sera envoyé" required></div>
+   <div class="dfield scup"><label for="scM">Adresse e-mail</label><input id="scM" type="email" maxlength="120" autocomplete="email" placeholder="ex. awa@gmail.com" required></div>
    <div class="dfield scup"><label for="scN">Nom affiché</label><input id="scN" maxlength="40" autocomplete="name" placeholder="ex. Awa Ndiaye"></div>
    <div class="screc" hidden><div class="sctabs two" style="margin:12px 0 0"><button type="button" data-rm="code" class="on">Avec mon code</button><button type="button" data-rm="mail">Par e-mail</button></div></div>
    <div class="dfield screm" hidden><label for="scRM">Adresse e-mail du compte</label><div class="scrow2"><input id="scRM" type="email" maxlength="120" autocomplete="email"><button type="button" class="scb ok" id="scRMgo">Recevoir un code</button></div></div>
