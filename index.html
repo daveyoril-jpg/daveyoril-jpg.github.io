@@ -3884,14 +3884,28 @@ SOC.recMode='code';
 function socRecMode(k){SOC.recMode=k;const pf=$('scPf');if(pf){pf.hidden=k==='mail';$('scP').required=k!=='mail'}const rm=$('scRM');if(rm)rm.required=k==='mail';document.querySelectorAll('#soc [data-rm]').forEach(x=>x.classList.toggle('on',x.dataset.rm===k));document.querySelectorAll('#soc .screm').forEach(x=>x.hidden=k!=='mail');$('scRCL').textContent=k==='mail'?'Code reçu par e-mail':'Code de récupération'}
 /* ---------- sauvegarde de la progression sur le compte ---------- */
 let socSyncH='';
+/* saisies des modèles de documents (leks-red-*) envoyées avec la progression, dans la limite de 40 Ko */
+function socRedGet(){const o={};let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('leks-red-')){const v=localStorage.getItem(k)||'';if(n+v.length>40000)continue;n+=v.length;o[k.slice(9)]=v}}}catch(e){}return o}
+function socRedPut(r){if(!r||typeof r!=='object')return;try{for(const[k,v]of Object.entries(r))if(/^[\w-]{1,80}$/.test(k)&&typeof v==='string'&&!localStorage.getItem('leks-red-'+k))localStorage.setItem('leks-red-'+k,v)}catch(e){}}
+const socPay=()=>Object.assign({},S,{_red:socRedGet()});
 async function socSyncDown(){if(!SOC.tok)return;try{const j=await sapi('pget');
+  if(j.p&&j.p._red){socRedPut(j.p._red);delete j.p._red}
   if(j.p&&typeof j.p.xp==='number'){const m=syMergeObj(S,j.p);if(m.ok&&m.miss)for(const k of Object.keys(m.ok))delete m.miss[k];
     const changed=JSON.stringify(m)!==JSON.stringify(S);Object.assign(S,m);save();if(changed){try{renderTop();renderShelf();renderCab()}catch(e){}toast('Progression du compte récupérée ✓')}}
   await socSyncUp(true)}catch(e){}}
-async function socSyncUp(force){if(!SOC.tok)return;const h=JSON.stringify(S);if(!force&&h===socSyncH)return;
-  try{await sapi('pput',{p:S});socSyncH=h}catch(e){}}
+async function socSyncUp(force){if(!SOC.tok)return false;const p=socPay(),h=JSON.stringify(p);if(!force&&h===socSyncH)return true;
+  try{await sapi('pput',{p});socSyncH=h;return true}catch(e){
+    if(e.message==='Pas de connexion Internet.'||!Object.keys(p._red||{}).length)return false;
+    try{await sapi('pput',{p:S});socSyncH=h;return true}catch(e2){return false}}}
 setInterval(()=>{if(!document.hidden)socSyncUp()},60000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&SOC.tok&&JSON.stringify(S)!==socSyncH){try{fetch(SAPI+'pput',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Authorization:'Bearer '+SOC.tok},body:JSON.stringify({p:S})});socSyncH=JSON.stringify(S)}catch(e){}}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden||!SOC.tok)return;const p=socPay(),h=JSON.stringify(p);if(h!==socSyncH){try{fetch(SAPI+'pput',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Authorization:'Bearer '+SOC.tok},body:JSON.stringify({p})});socSyncH=h}catch(e){}}});
+/* à la déconnexion, la progression et les saisies quittent le téléphone : elles restent sur le compte */
+function socWipeLocal(){try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k===KEY||(k&&k.startsWith('leks-red-')))ks.push(k)}ks.forEach(k=>localStorage.removeItem(k))}catch(e){}}
+/* profil complet après connexion : nom, présentation, établissement, etc. relus sur la fiche publique si la connexion ne les renvoie pas */
+async function socMeFill(){if(!SOC.tok||!SOC.me)return;try{const u=(await sapi('user',{id:SOC.me.id})).u||{};let ch=0;
+  for(const k of ['n','b','niv','pays','ec','ph','v','vo'])if((SOC.me[k]===undefined||SOC.me[k]===null||SOC.me[k]==='')&&u[k]){SOC.me[k]=u[k];ch=1}
+  if(ch){socSave();if(SOC.open&&!SOC.scr&&SOC.tab==='pr')socRender()}}catch(e){}}
+if(SOC.tok)setTimeout(socMeFill,3000);
 if(SOC.tok)setTimeout(socSyncDown,4000);
 /* ---------- statistiques anonymes ---------- */
 const DID=(()=>{try{let d=localStorage.getItem('lk.did');if(!/^[0-9a-f]{16}$/.test(d||'')){d=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('lk.did',d)}return d}catch(e){return ''}})();
@@ -4004,10 +4018,12 @@ $('soc').addEventListener('click',async e=>{const t=e.target;
   const va=t.closest('[data-vact]');if(va)return socVerAct(va);
   if(t.closest('#scRcNew')){try{const j=await sapi('rcnew',{pwd:$('scRW').value});SOC.rcPend=j.rc;socRender()}catch(x){toast(x.message)}return}
   if(t.closest('#scPw')){try{await sapi('password',{old:$('scO').value,pwd:$('scW2').value});toast('Mot de passe changé')}catch(x){toast(x.message)}return}
-  if(t.closest('#scOut')){let ep=null;try{const r=await Promise.race([navigator.serviceWorker.ready,new Promise((_,ko)=>setTimeout(ko,1500))]),s=await r.pushManager.getSubscription();ep=s&&s.endpoint}catch(x){}
-    sapi('logout',{endpoint:ep}).catch(()=>{});socLoggedOut();socRender();return}
+  if(t.closest('#scOut')){const ob=t.closest('#scOut');ob.disabled=true;
+    if(!(await socSyncUp(true))&&!confirm('Votre progression n\'a pas pu être enregistrée sur votre compte (pas de connexion Internet ?). Si vous vous déconnectez maintenant, les changements récents faits sur ce téléphone seront perdus. Se déconnecter quand même ?')){ob.disabled=false;return}
+    let ep=null;try{const r=await Promise.race([navigator.serviceWorker.ready,new Promise((_,ko)=>setTimeout(ko,1500))]),s=await r.pushManager.getSubscription();ep=s&&s.endpoint}catch(x){}
+    sapi('logout',{endpoint:ep}).catch(()=>{});socLoggedOut();socWipeLocal();toast('Déconnecté. Votre progression reste sur votre compte.');setTimeout(()=>location.reload(),1200);return}
   if(t.closest('#scDel')){if(!confirm('Supprimer définitivement votre compte et toutes vos données ?'))return;
-    try{await sapi('erase',{pwd:$('scDW').value});socLoggedOut();toast('Compte supprimé');socRender()}catch(x){toast(x.message)}return}
+    try{await sapi('erase',{pwd:$('scDW').value});socLoggedOut();socWipeLocal();toast('Compte supprimé');setTimeout(()=>location.reload(),1200)}catch(x){toast(x.message)}return}
 });
 $('soc').addEventListener('change',async e=>{const t=e.target;
   if(t.id==='scRcOk'){$('scRcGo').disabled=!t.checked;return}
@@ -4026,7 +4042,7 @@ $('soc').addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   try{const j=await sapi(m==='up'?'signup':m==='in'?'login':'recover',m==='up'?{pseudo:$('scP').value,pwd:$('scW').value,nom:$('scN').value,niv:$('scL').value,pays:$('scY').value,ec:$('scE').value,hint:$('scH').value,em:$('scM').value.trim(),ok:1}:m==='in'?{pseudo:$('scP').value,pwd:$('scW').value}:{pseudo:SOC.recMode==='mail'?$('scRM').value.trim():$('scP').value,code:$('scRC').value,pwd:$('scW').value});
     SOC.tok=j.token;socSave();SOC.tab=m==='up'?'pr':'fil';if(j.rc)SOC.rcPend=j.rc;if(m==='up'&&j.me&&j.me.em&&!j.me.emv)SOC.vmail={sent:!!j.mailSent};
     if(m==='up')socPaysFromAcc($('scY').value);
-    toast(m==='up'?'Bienvenue ! Notez votre code de récupération':m==='in'?'Connecté':'Nouveau mot de passe enregistré');socRender();socRefresh();socLive();socPushLink();socBadge();socSyncDown();try{localStorage.setItem('lk.welok','1')}catch(_){}}
+    toast(m==='up'?'Bienvenue ! Notez votre code de récupération':m==='in'?'Connecté':'Nouveau mot de passe enregistré');socRender();socRefresh();socLive();socPushLink();socBadge();socSyncDown();socMeFill();try{localStorage.setItem('lk.welok','1')}catch(_){}}
   catch(x){toast(x.message)}finally{btn.disabled=false}});
 $('soc').addEventListener('input',e=>{const t=e.target;if(t.id==='scZ'&&SOC.scr&&SOC.scr.k==='crop'){SOC.scr.z=+t.value;socCropDraw();return}if(t.id==='scQ'){clearTimeout(scQT);scQT=setTimeout(()=>socSearch(t),350)}if(t.id==='scMQ'){clearTimeout(scMQT);scMQT=setTimeout(()=>socModSearch(t.value),350)}
   if(t.id==='scPx'){t.style.height='auto';t.style.height=Math.min(t.scrollHeight,260)+'px'}});
