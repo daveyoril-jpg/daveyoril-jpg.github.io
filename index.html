@@ -3836,7 +3836,7 @@ async function socModTeam(){const L=$('scML');if(!L)return;
      <p class="dnote">Tapez son @pseudo dans « Rechercher un membre », en haut de cet écran, puis touchez « 🛡️ Nommer modérateur » sur sa fiche. Il voit la modération dès qu'il rouvre l'application, sans code à saisir.</p>
      <h3 class="rmt">Ce que peut faire un modérateur</h3>
      <p class="dnote">Traiter les signalements, masquer, suspendre ou supprimer un compte, créer un code de réinitialisation, vérifier les comptes, publier la veille et les questions du moment, voir les statistiques, et nommer ou retirer d'autres modérateurs. L'administrateur principal ne peut pas être retiré. Le code administrateur reste sur le serveur et n'est jamais affiché.</p>`}
-  catch(e){const L2=$('scML');if(L2)L2.innerHTML=`<p class="rmwait">La gestion de l'équipe n'est pas encore active sur le serveur.</p><p class="dnote">${esc(e.message)}</p>`}}
+  catch(e){const L2=$('scML');if(L2)L2.innerHTML=e.message==='Pas de connexion Internet.'?`<p class="rmwait">${esc(e.message)}</p>`:`<p class="rmwait">La gestion de l'équipe arrive bientôt.</p><p class="dnote">Elle sera disponible après la prochaine mise à jour du serveur de Leks'Academy. En attendant, la personne à nommer peut saisir le code administrateur dans son profil, rubrique « Accès modération ».</p>`}}
 async function socModVer(){const L=$('scML');if(!L)return;
   try{const j=await sapi('modver');if(!$('scML'))return;
     L.innerHTML=j.l.length?j.l.map(r=>`<article class="scmod" data-uid="${r.u.id}"><div class="scmh" data-prof="${r.u.id}">${socAv(r.u)}<div><b>${socNm(r.u)}</b><small>@${esc(r.u.p)} · demande du ${new Date(r.at).toLocaleDateString('fr-FR')}</small></div></div>
