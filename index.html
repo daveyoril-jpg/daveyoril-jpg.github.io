@@ -644,6 +644,7 @@ html[data-th=clair] .rfi{--ivory:#fffdf8}
 .bgctl{display:grid;gap:10px;margin-top:12px}.bgctl[hidden]{display:none}.bgctl label{display:grid;grid-template-columns:80px 1fr;align-items:center;gap:10px;font-size:13px;text-align:left}.bgctl input[type=range]{width:100%;accent-color:var(--gold)}.bglab{font-size:13px;opacity:.85}
 .pshint{display:block;margin-top:6px;font-size:12px;line-height:1.35;opacity:.85;color:var(--tx3,#cdb9a3)}.pshint[data-ok='1']{color:var(--gold-hi)}
 .ferr{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#b3261e26;border:1px solid #e5737366;color:#ffd7d2;font-size:13.5px;line-height:1.4;text-align:left}.ferr[hidden]{display:none}
+#askDlg{position:fixed;inset:0;z-index:390;display:none;place-items:center;background:#0b0608b8;backdrop-filter:blur(3px);padding:20px}#askDlg.on{display:grid;animation:mpan .18s ease both}#askDlg .askb{width:min(380px,100%);background:linear-gradient(#2c0d16,#1d070c);border:1px solid #c9a75e55;border-radius:18px;padding:18px;box-shadow:0 30px 60px -20px #000}#askDlg p{margin:0 0 14px;font-size:15px;line-height:1.45;text-align:center;color:var(--ivory)}.fres{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#2f6a4826;border:1px solid #6fbf8a66;color:#d8f2df;font-size:13.5px;line-height:1.4}.fres.bad{background:#b3261e26;border-color:#e5737366;color:#ffd7d2}.fres[hidden]{display:none}
 </style>
 <script src="compteur.js" defer></script>
 </head>
@@ -3626,7 +3627,7 @@ async function sapi(act,body){
   let r;try{r=await fetch(SAPI+act,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},SOC.tok?{Authorization:'Bearer '+SOC.tok}:{}),body:JSON.stringify(body||{})})}catch(e){throw new Error('Pas de connexion Internet.')}
   let j={};try{j=await r.json()}catch(e){}
   if((r.status===401||(r.status===403&&/suspendu/.test(j.error||'')))&&SOC.tok&&!['login','erase','password','rcnew','recover'].includes(act)){socLoggedOut();if(SOC.open)socRender()}
-  if(!r.ok)throw new Error(j.error||'Erreur du serveur.');
+  if(!r.ok){const er=new Error(j.error||'Erreur du serveur.');er.status=r.status;throw er}
   if(j.me){if(SOC.me&&!('vis' in j.me)&&SOC.me.id===j.me.id&&'vis' in SOC.me)j.me.vis=SOC.me.vis;SOC.me=j.me;socSave()}
   return j}
 /* statut de modérateur relu sur le serveur : le profil gardé sur le téléphone peut dater d'avant l'activation faite sur un autre appareil */
@@ -4118,7 +4119,7 @@ async function socModPub(){const L=$('scML');if(!L)return;
    <div class="dfield"><label for="pnB">Message</label><textarea id="pnB" class="sctxa" maxlength="240" rows="2"></textarea></div>
    <div class="rmrow"><div class="dfield"><label for="pnC">Destinataires</label><select id="pnC"><option value="noemail">Comptes sans adresse e-mail</option><option value="accounts">Tous les comptes</option><option value="all">Tous les utilisateurs (comptes et abonnés)</option></select></div>
    <div class="dfield"><label for="pnU">Ouvre</label><select id="pnU"><option value="soc">La communauté</option><option value="home">L'accueil</option></select></div></div>
-   <button class="btn" id="pnGo" style="margin-top:12px">Envoyer la notification</button>`;
+   <button class="btn" id="pnGo" style="margin-top:12px">Envoyer la notification</button><p class="fres" id="pnRes" role="status" hidden></p>`;
   socPubLists()}
 async function socPubLists(){
   try{const [v,q]=await Promise.all([sapi('veille'),sapi('quizlive')]);VE.news=v.l;
@@ -4126,12 +4127,18 @@ async function socPubLists(){
     if(a)a.innerHTML=v.l.length?`<ul class="sclist">${v.l.map(n=>`<li><span class="scav schash">${esc((VEP[n.p]||VEP.in)[0].slice(0,2))}</span><span><b>${esc(n.ti)}</b><small>${esc(veDate(n.d))}${n.src?' · '+esc(n.src):''}</small></span><span class="scbtns"><button class="scb warn" data-delve="${n.i}">Retirer</button></span></li>`).join('')}</ul>`:'<p class="dnote">Aucune actualité publiée.</p>';
     if(b)b.innerHTML=q.l.length?`<ul class="sclist">${q.l.map(x=>`<li><span class="scav schash">${x.t==='vf'?'V/F':'?'}</span><span><b>${esc(x.q)}</b><small>${esc((T[x.w]||{n:x.w}).n)}</small></span><span class="scbtns"><button class="scb warn" data-delqz="${x.i}">Retirer</button></span></li>`).join('')}</ul>`:'<p class="dnote">Aucune question publiée.</p>'}catch(e){toast(e.message)}}
 async function socPubAct(t){
-  if(t.closest('#pnGo')){const b=t.closest('#pnGo');if(!confirm('Envoyer cette notification ?'))return true;b.disabled=true;try{const j=await sapi('modpush',{title:$('pnT').value,body:$('pnB').value,target:$('pnC').value,url:$('pnU').value});toast(`Notification envoyée à ${j.ok} appareil${j.ok>1?'s':''} sur ${j.total}`)}catch(e){toast(e.message)}b.disabled=false;return true}
+  if(t.closest('#pnGo')){const b=t.closest('#pnGo'),R=$('pnRes'),say=(m,bad)=>{R.hidden=false;R.textContent=m;R.classList.toggle('bad',!!bad);try{R.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(x){}};R.hidden=true;
+    const ti=$('pnT').value.trim();if(!ti){say('Écrivez un titre avant d\u2019envoyer.',true);$('pnT').focus();return true}
+    const dest=$('pnC').selectedOptions[0].textContent;if(!(await askOk('Envoyer « '+ti+' » à : '+dest+' ?','Envoyer')))return true;
+    b.disabled=true;b.textContent='Envoi en cours…';
+    try{const j=await sapi('modpush',{title:ti,body:$('pnB').value,target:$('pnC').value,url:$('pnU').value});const n=+j.ok||0,tot=+j.total||0;
+      say(tot?`Notification envoyée à ${n} appareil${n>1?'s':''} sur ${tot}.`+(n<tot?' Les autres appareils ne sont plus abonnés ou ont refusé les notifications.':''):'Aucun appareil abonné dans ce groupe pour l\u2019instant : personne n\u2019a encore activé les notifications. Essayez « Tous les utilisateurs ».',!n)}
+    catch(e){say(modErr(e),true)}b.disabled=false;b.textContent='Envoyer la notification';return true}
   if(t.closest('#pvGo')){const b=t.closest('#pvGo');b.disabled=true;try{await sapi('modveille',{d:$('pvD').value,p:$('pvP').value,ti:$('pvT').value,x:$('pvX').value,u:$('pvU').value.trim(),src:$('pvS').value});toast('Actualité publiée');['pvT','pvX','pvU','pvS'].forEach(i=>$(i).value='');socPubLists()}catch(e){toast(e.message)}b.disabled=false;return true}
   if(t.closest('#pqGo')){const b=t.closest('#pqGo'),vf=$('pqT').value==='vf';b.disabled=true;
     try{await sapi('modquiz',{w:$('pqW').value,t:vf?'vf':'qcm',q:$('pqQ').value,o:[1,2,3,4].map(i=>$('pqO'+i).value),a:$('pqA').value==='1',x:$('pqX').value});toast('Question publiée');['pqQ','pqX','pqO1','pqO2','pqO3','pqO4'].forEach(i=>$(i).value='');socPubLists();liveLoad()}catch(e){toast(e.message)}b.disabled=false;return true}
-  const dv=t.closest('[data-delve]');if(dv){if(!confirm('Retirer cette actualité ?'))return true;try{await sapi('modveille',{act:'del',i:dv.dataset.delve});socPubLists()}catch(e){toast(e.message)}return true}
-  const dq=t.closest('[data-delqz]');if(dq){if(!confirm('Retirer cette question ?'))return true;try{await sapi('modquiz',{act:'del',i:dq.dataset.delqz});socPubLists();liveLoad()}catch(e){toast(e.message)}return true}
+  const dv=t.closest('[data-delve]');if(dv){if(!(await askOk('Retirer cette actualité ?','Retirer')))return true;try{await sapi('modveille',{act:'del',i:dv.dataset.delve});socPubLists()}catch(e){toast(e.message)}return true}
+  const dq=t.closest('[data-delqz]');if(dq){if(!(await askOk('Retirer cette question ?','Retirer')))return true;try{await sapi('modquiz',{act:'del',i:dq.dataset.delqz});socPubLists();liveLoad()}catch(e){toast(e.message)}return true}
   return false}
 
 function socPaysFromAcc(v){v=String(v||'').toLowerCase();const p=/gabon/.test(v)?'ga':/s[ée]n[ée]gal/.test(v)?'sn':'';if(p&&S.pays!==p)setPays(p)}
@@ -5692,8 +5699,19 @@ function mnuModRender(){const el=$('mnuMod');if(!el)return;let me=null;try{me=SO
 /* v59 : pseudo normalisé à l'inscription (majuscules, accents, espaces, tirets) */
 
 /* v60 : erreurs visibles dans les formulaires, mise à jour automatique */
+
+/* v61 : confirmation intégrée et messages de modération clairs */
+function askOk(msg,ok){return new Promise(res=>{let d=$('askDlg');if(!d){d=document.createElement('div');d.id='askDlg';d.innerHTML='<div class="askb" role="alertdialog" aria-modal="true"><p></p><div class="mnu2"><button class="mbtn" data-a="0"><b>Annuler</b></button><button class="mbtn gold" data-a="1"><b></b></button></div></div>';document.body.appendChild(d)}
+  d.querySelector('p').textContent=msg;d.querySelector('[data-a="1"] b').textContent=ok||'Confirmer';d.classList.add('on');
+  const end=v=>{d.classList.remove('on');d.onclick=null;res(v)};d.onclick=e=>{const b=e.target.closest('[data-a]');if(b)end(b.dataset.a==='1');else if(e.target===d)end(false)}})}
+function modErr(e){const m=(e&&e.message)||'',s=e&&e.status;
+  if(/connexion/i.test(m))return 'Pas de connexion Internet : réessayez quand le téléphone est connecté.';
+  if(s===401||s===403)return 'Le serveur ne reconnaît pas ce compte comme modérateur ('+m+'). Le nouveau code administrateur sera pris en compte avec la mise à jour du serveur du 8 janvier.';
+  if(s===404||/inconnu|unknown|introuvable/i.test(m))return 'Le serveur actuel ne propose pas encore cet envoi ('+m+'). Il sera disponible avec la mise à jour du serveur du 8 janvier.';
+  if(s===429)return 'Limite atteinte : 10 envois par heure. Réessayez plus tard.';
+  return 'Envoi impossible : '+(m||'erreur du serveur')+'.'}
 function formErr(btn,msg){if(!btn)return toast(msg);let e=btn.parentNode.querySelector('.ferr');if(!e){e=document.createElement('p');e.className='ferr';e.setAttribute('role','alert');btn.insertAdjacentElement('beforebegin',e)}e.textContent=msg||'';e.hidden=!msg;if(msg){try{e.scrollIntoView({behavior:'smooth',block:'center'})}catch(x){}try{navigator.vibrate&&navigator.vibrate(60)}catch(x){}}}
-const BUILD='v60';
+const BUILD='v61';
 async function verCheck(){if(document.hidden||inFrame)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||!j.v||j.v===BUILD)return;
   const busy=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||document.querySelector('#play.on,#wel.on');
   if(busy)return;try{if(sessionStorage.getItem('lk.vr')===j.v)return;sessionStorage.setItem('lk.vr',j.v)}catch(x){}try{const g=await navigator.serviceWorker.getRegistration();if(g)await g.update()}catch(x){}location.reload()}catch(x){}}
