@@ -205,7 +205,7 @@ nav.tabs{grid-area:nav;display:grid;grid-template-columns:repeat(7,minmax(0,1fr)
 .dfield select option{color:#1e1517}
 .dfield.cbx{position:relative}.cbl{position:absolute;left:0;right:0;top:100%;z-index:40;margin-top:4px;max-height:260px;overflow:auto;overscroll-behavior:contain;background:#2a0f16;border:1px solid #c9a75e66;border-radius:10px;box-shadow:0 10px 30px #0008;padding:4px}
 .cbl button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:9px 10px;color:var(--ivory);font:inherit;font-size:15px}.cbl button:hover,.cbl button.on{background:#c9a75e26}.cbl small{display:block;font-size:12px;color:var(--tx1,#e2d2bd);opacity:.75}.cbl p{margin:0;padding:10px;font-size:14px;opacity:.8}
-.sctabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:640px;width:100%;margin:10px auto 0}.sctabs.two{grid-template-columns:1fr 1fr;margin:14px 0 0}
+.sctabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:640px;width:100%;margin:10px auto 0}.sctabs.two{grid-template-columns:1fr 1fr;margin:14px 0 0}.sctabs.three{grid-template-columns:repeat(3,1fr);margin:14px 0 0}.sgstrip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:6px -2px 0;-webkit-overflow-scrolling:touch}.sgstrip .sgc{flex:0 0 152px;scroll-snap-align:start}.sggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin-top:8px}.sgc{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;background:linear-gradient(160deg,#ffffff10,#ffffff04);border:1px solid #c9a75e33;border-radius:14px;padding:16px 10px 12px;min-width:0}.sgc .scav{width:64px;height:64px;font-size:22px;cursor:pointer}.sgc b{font-size:14.5px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.sgc small{font-size:12px;color:var(--tx4,#bba792);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}.sgc .sgw{color:var(--gold-hi,#e7cf96)}.sgc .scb{width:100%;margin-top:auto}.sgc .sgx{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:0;background:#00000033;color:var(--tx4,#bba792);font-size:15px;line-height:1;display:grid;place-items:center;cursor:pointer}.sghd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:16px}.sghd .rmt{margin:0}.sghd button{background:none;border:0;color:var(--gold-hi,#e7cf96);font-size:13px;font-weight:600;cursor:pointer;padding:4px}.ccard.lock .lfst{opacity:.25;filter:grayscale(1)}.clock{max-width:520px;margin:12vh auto 0;background:linear-gradient(#2c0d16,#1d070c);border:1px solid #c9a75e44;border-radius:18px;padding:24px 20px;text-align:center}.clock .lfst{width:92px;height:92px;opacity:.35;filter:grayscale(1)}.clock h3{font-family:var(--serif);font-size:24px;margin:10px 0 4px}.clock p{margin:8px 0}.clock .mbar{margin:14px auto 6px;max-width:320px}.clock .btn{margin-top:14px}
 .sctabs button,.seg button,.mot-grid button{min-width:0;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 .sctabs.scmodt button{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;min-height:42px;line-height:1.2;font-size:12.5px;padding:8px 6px}
 .sctabs.scmodt .bdg{position:static;margin:0}
@@ -3441,7 +3441,7 @@ async function sapi(act,body){
   let j={};try{j=await r.json()}catch(e){}
   if((r.status===401||(r.status===403&&/suspendu/.test(j.error||'')))&&SOC.tok&&!['login','erase','password','rcnew','recover'].includes(act)){socLoggedOut();if(SOC.open)socRender()}
   if(!r.ok)throw new Error(j.error||'Erreur du serveur.');
-  if(j.me){SOC.me=j.me;socSave()}
+  if(j.me){if(SOC.me&&!('vis' in j.me)&&SOC.me.id===j.me.id&&'vis' in SOC.me)j.me.vis=SOC.me.vis;SOC.me=j.me;socSave()}
   return j}
 /* statut de modérateur relu sur le serveur : le profil gardé sur le téléphone peut dater d'avant l'activation faite sur un autre appareil */
 let socAdmT=0;
@@ -3554,7 +3554,7 @@ function socRcScreen(){const c=SOC.rcPend;
    <button class="btn" id="scRcGo" disabled>Continuer</button></div>`}
 
 /* ---------- rafraîchissement ---------- */
-async function socRefresh(){if(!SOC.tok)return;try{const j=await sapi('poll');Object.assign(SOC,{conv:j.conv,rqs:j.rqs,req:j.req,unread:j.unread,unrq:j.unrq,modn:j.modn||0});socBadge();socAdmCheck();
+async function socRefresh(){if(!SOC.tok)return;socGeoAuto();try{const j=await sapi('poll');Object.assign(SOC,{conv:j.conv,rqs:j.rqs,req:j.req,unread:j.unread,unrq:j.unrq,modn:j.modn||0});socBadge();socAdmCheck();
   if(SOC.open&&!SOC.scr&&!SOC.rcPend){socTabs();if(SOC.tab==='msg')socMsgList()}}catch(e){}}
 
 /* ---------- fil d'actualité ---------- */
@@ -3652,8 +3652,8 @@ async function socRoomMsg(id){const s=SOC.scr,m=s&&s.l.find(x=>x.i===id);if(!m)r
 
 /* ---------- amis : contacts et proximité ---------- */
 function socAmis(){const b=$('scBody');
-  b.innerHTML=`<div class="sctabs two" style="margin:0 0 6px"><button data-sub="ct" class="${SOC.sub==='ct'?'on':''}">Contacts${SOC.req?` <i class="bdg">${SOC.req}</i>`:''}</button><button data-sub="near" class="${SOC.sub==='near'?'on':''}">À proximité</button></div><div id="scSub"></div>`;
-  (SOC.sub==='near'?socNear:socContacts)()}
+  b.innerHTML=`<div class="sctabs three" style="margin:0 0 6px"><button data-sub="ct" class="${SOC.sub==='ct'?'on':''}">Contacts${SOC.req?` <i class="bdg">${SOC.req}</i>`:''}</button><button data-sub="sug" class="${SOC.sub==='sug'?'on':''}">Suggestions</button><button data-sub="near" class="${SOC.sub==='near'?'on':''}">À proximité</button></div><div id="scSub"></div>`;
+  (SOC.sub==='near'?socNear:SOC.sub==='sug'?socSuggest:socContacts)()}
 const socRow=(u,btns,sub)=>`<li data-uid="${u.id}"><span data-prof="${u.id}">${socAv(u)}</span><span data-prof="${u.id}"><b>${socNm(u)}</b><small>${sub!=null?sub:'@'+esc(u.p)+(u.niv?' · '+esc(u.niv):'')+(u.pays?' · '+esc(u.pays):'')}</small></span><span class="scbtns">${btns}</span></li>`;
 async function socContacts(){const b=$('scSub');
   b.innerHTML=`<div class="dfield"><label for="scQ">Rechercher un membre</label><input id="scQ" data-for="ct" maxlength="21" autocapitalize="none" autocomplete="off" placeholder="@pseudo"></div><div id="scRes"></div><div id="scCt"><p class="rmwait">Chargement…</p></div>
@@ -3664,23 +3664,54 @@ async function socContacts(){const b=$('scSub');
      +sec('Mes contacts',j.f,u=>socRow(u,`<button class="scb ok" data-chat="${u.id}">Écrire</button>`))
      +sec('Demandes envoyées',j.o,u=>socRow(u,`<button class="scb" data-ca="cancel">Annuler</button>`))
      +sec('Profils bloqués',j.b,u=>socRow(u,`<button class="scb" data-ca="unblock">Débloquer</button>`)))||'<p class="rmwait">Pas encore de contact. Cherchez un pseudo ci-dessus ou regardez « À proximité ».</p>';
-    SOC.req=j.i.length;socBadge();socTabs()}catch(e){$('scCt').innerHTML=`<p class="rmwait">${esc(e.message)}</p>`}}
+    SOC.req=j.i.length;socBadge();socTabs();socSugStrip()}catch(e){$('scCt').innerHTML=`<p class="rmwait">${esc(e.message)}</p>`}}
 let scQT=null;
 async function socSearch(inp){const r=$('scRes');if(!r)return;const q=inp.value.trim().replace(/^@/,'').toLowerCase(),dm=inp.dataset.for==='dm';if(q.length<2){r.innerHTML='';return}
   try{const j=await sapi('search',{q});if(!$('scRes'))return;r.innerHTML=j.r.length?`<ul class="sclist">${j.r.map(u=>socRow(u,dm?`<button class="scb ok" data-chat="${u.id}">Écrire</button>`:`<button class="scb ok" data-ca="ask">Ajouter</button><button class="scb" data-chat="${u.id}">Écrire</button>`)).join('')}</ul>`:'<p class="dnote">Aucun pseudo ne commence ainsi.</p>'}catch(e){r.innerHTML=`<p class="dnote">${esc(e.message)}</p>`}}
 async function socNear(){const b=$('scSub'),me=SOC.me;
-  if(!me.vis){b.innerHTML=`<h2>Qui étudie près de vous ?</h2><p class="lead">Rendez-vous visible pour voir les membres situés à moins de 30 km, et être vu d'eux.</p>
-   <ul class="scinfo"><li>Désactivé par défaut. Vous pouvez le couper à tout moment.</li><li>Votre position exacte n'est jamais enregistrée ni montrée : seule une zone d'environ 1 km est gardée, pendant 24 heures au plus.</li><li>Les autres voient seulement une distance arrondie (« moins de 2 km », « environ 5 km »…), jamais votre adresse.</li></ul>
+  if(!me.vis){b.innerHTML=`<h2>Qui étudie près de vous ?</h2><p class="lead">Rendez-vous visible pour voir les autres membres visibles, du plus proche au plus loin, et être vu d'eux.</p>
+   <ul class="scinfo"><li>Désactivé par défaut. Vous pouvez le couper à tout moment.</li><li>Votre position exacte n'est jamais enregistrée ni montrée : seule une zone d'environ 1 km est gardée. Elle s'actualise quand vous ouvrez l'application, et disparaît dès que vous n'êtes plus visible.</li><li>Les autres voient seulement une distance arrondie (« à 3 km », « à environ 50 km »…), jamais votre adresse.</li></ul>
    <button class="btn" id="scVis">Me rendre visible à proximité</button>`;return}
   b.innerHTML='<p class="rmwait">Recherche des membres proches…</p>';
-  try{const j=await sapi('near');const L=j.r;
-    b.innerHTML=(L.length?`<ul class="sclist">${L.map(u=>socRow(u,(u.st==='f'?'':u.st==='o'?'<small>Demande envoyée</small>':u.st==='i'?'<button class="scb ok" data-ca="accept">Accepter</button>':'<button class="scb ok" data-ca="ask">Ajouter</button>')+`<button class="scb" data-chat="${u.id}">Écrire</button>`,esc(u.dt)+(u.niv?' · '+esc(u.niv):'')+(u.b?' · '+esc(u.b):''))).join('')}</ul>`
-      :'<p class="rmwait">Personne de visible autour de vous pour l\'instant. Revenez plus tard, ou invitez vos camarades.</p>')
-      +`<div class="rmrow" style="margin-top:16px"><button class="btn line" id="scVis">Actualiser ma zone</button><button class="btn line" id="scHide">Ne plus être visible</button></div>`}
+  await socGeoAuto();
+  try{const j=await sapi('near');if(j.vis===false&&SOC.me){SOC.me.vis=false;socSave();return socNear()}
+    const L=j.r||[],row=u=>socRow(u,(u.st==='f'?'':u.st==='o'?'<small>Demande envoyée</small>':u.st==='i'?'<button class="scb ok" data-ca="accept">Accepter</button>':'<button class="scb ok" data-ca="ask">Ajouter</button>')+`<button class="scb" data-chat="${u.id}">Écrire</button>`,esc(u.dt||'')+(u.niv?' · '+esc(u.niv):'')+(u.ec?' · '+esc(u.ec):u.b?' · '+esc(u.b):''));
+    const P=L.filter(u=>!u.far),F=L.filter(u=>u.far),nk=j.nk||50;
+    const lst=(t,X)=>X.length?`${t?`<h3 class="rmt">${t}</h3>`:''}<ul class="sclist">${X.map(row).join('')}</ul>`:'';
+    b.innerHTML=(L.length?(F.length&&P.length?lst(`Près de vous, à moins de ${nk} km`,P)+lst('Plus loin',F):F.length?'<p class="dnote">Personne de visible tout près de vous pour l\'instant. Voici les membres visibles plus loin.</p>'+lst('',F):lst('',P))
+      :'<p class="rmwait">Personne de visible pour l\'instant. Revenez plus tard, ou invitez vos camarades.</p>')
+      +'<p class="dnote" style="margin-top:12px">Seuls les membres qui ont choisi d\'être visibles apparaissent ici. Les autres se trouvent dans « Suggestions » ou par leur pseudo.</p>'
+      +`<div class="rmrow" style="margin-top:12px"><button class="btn line" id="scVis">Actualiser ma zone</button><button class="btn line" id="scHide">Ne plus être visible</button></div>`}
   catch(e){b.innerHTML=`<p class="rmwait">${esc(e.message)}</p><button class="btn line" id="scVis">Réessayer</button>`}}
+/* zone actualisée sans rien demander, quand la localisation est déjà autorisée (au plus toutes les 3 heures) */
+async function socGeoAuto(force){try{if(!SOC.tok||!SOC.me||!SOC.me.vis||!('geolocation' in navigator)||!navigator.permissions)return;
+  const last=+(localStorage.getItem('lk.geoT')||0);if(!force&&Date.now()-last<3*3600e3)return;
+  const st=await navigator.permissions.query({name:'geolocation'});if(st.state!=='granted')return;
+  await new Promise(ok=>{navigator.geolocation.getCurrentPosition(async p=>{try{await sapi('geo',{lat:p.coords.latitude,lon:p.coords.longitude});SOC.me.vis=true;socSave();localStorage.setItem('lk.geoT',String(Date.now()))}catch(e){}ok()},()=>ok(),{enableHighAccuracy:false,timeout:12000,maximumAge:1800000})})}catch(e){}}
+
+/* ---------- suggestions d'amis ---------- */
+const socSgx=()=>{try{return JSON.parse(localStorage.getItem('lk.sgx')||'[]')}catch(e){return []}};
+async function socSugLoad(force){const now=Date.now();if(!force&&SOC.sug&&now-SOC.sug.t<300000)return SOC.sug;
+  let L=[],full=true;
+  try{const j=await sapi('suggest');L=j.r||[]}catch(e){full=false;
+    /* serveur actuel sans suggestions : membres visibles à proximité qui ne sont pas encore vos contacts */
+    try{if(SOC.me&&SOC.me.vis){const j=await sapi('near');L=(j.r||[]).filter(u=>!u.st).map(u=>({...u,why:'Visible '+(u.dt||'à proximité'),near:1}))}}catch(e2){}}
+  const x=socSgx();L=L.filter(u=>u&&u.id&&u.id!==(SOC.me&&SOC.me.id)&&!x.includes(u.id));
+  SOC.sug={t:now,l:L,full};return SOC.sug}
+function socSugCard(u){const tm=(u.tm||[]).map(k=>T[k]&&T[k].n).filter(Boolean);
+  const w0=u.why||'',sub=[w0,tm.length?'Tomes : '+tm.slice(0,2).join(', '):[u.ec,u.pays,u.niv].find(v=>v&&!w0.includes(v))||''].filter(Boolean);
+  return `<div class="sgc" data-uid="${u.id}"><button class="sgx" data-sgno="${u.id}" aria-label="Ne plus suggérer ${esc(socName(u))}">×</button><span data-prof="${u.id}">${socAv(u)}</span><b data-prof="${u.id}">${socNm(u)}</b><small><span class="sgw">${esc(sub[0]||'')}</span>${sub[1]?'<br>'+esc(sub[1]):''}</small><button class="scb ok" data-ca="ask">➕ Ajouter</button></div>`}
+async function socSuggest(){const b=$('scSub');b.innerHTML='<p class="rmwait">Recherche de personnes que vous connaissez peut-être…</p>';
+  const S2=await socSugLoad(true);if(!$('scSub')||SOC.sub!=='sug')return;
+  b.innerHTML=`<h2>Vous connaissez peut-être</h2><p class="lead">Des membres proposés d'après vos amis en commun, votre établissement, votre pays, les tomes que vous étudiez et la proximité.</p>`
+   +(S2.l.length?`<div class="sggrid">${S2.l.map(socSugCard).join('')}</div>`:`<p class="rmwait">${S2.full?'Pas de suggestion pour l\'instant. Complétez votre profil (établissement, pays, niveau) pour en recevoir davantage.':'Les suggestions complètes arrivent avec la prochaine mise à jour du serveur. En attendant, cherchez un pseudo dans « Contacts » ou regardez « À proximité ».'}</p>`)
+   +(!S2.full&&S2.l.length?'<p class="dnote" style="margin-top:12px">Pour l\'instant, seuls les membres visibles à proximité sont proposés. Les suggestions par amis en commun, établissement et pays arrivent avec la prochaine mise à jour du serveur.</p>':'')}
+async function socSugStrip(){const ct=$('scCt');if(!ct||SOC.sub!=='ct')return;
+  const S2=await socSugLoad();if(!$('scCt')||SOC.sub!=='ct'||!S2.l.length||$('scSgS'))return;
+  ct.insertAdjacentHTML('beforeend',`<div id="scSgS"><div class="sghd"><h3 class="rmt">Vous connaissez peut-être</h3><button data-sub="sug">Tout voir</button></div><div class="sgstrip">${S2.l.slice(0,10).map(socSugCard).join('')}</div></div>`)}
 function socGeo(){if(!('geolocation' in navigator)){toast('Localisation indisponible sur cet appareil');return}
   toast('Recherche de votre zone…');
-  navigator.geolocation.getCurrentPosition(async p=>{try{await sapi('geo',{lat:p.coords.latitude,lon:p.coords.longitude});SOC.sub='near';if(!SOC.scr&&SOC.tab==='amis')socAmis()}catch(e){toast(e.message)}},
+  navigator.geolocation.getCurrentPosition(async p=>{try{await sapi('geo',{lat:p.coords.latitude,lon:p.coords.longitude});if(SOC.me){SOC.me.vis=true;socSave()}try{localStorage.setItem('lk.geoT',String(Date.now()))}catch(x){}SOC.sug=null;SOC.sub='near';if(!SOC.scr&&SOC.tab==='amis')socAmis()}catch(e){toast(e.message)}},
     e=>toast(e.code===1?'Localisation refusée : autorisez-la dans les réglages du téléphone':'Position introuvable, réessayez'),{enableHighAccuracy:false,timeout:15000,maximumAge:600000})}
 
 /* ---------- page de profil d'un membre ---------- */
@@ -4006,7 +4037,10 @@ $('soc').addEventListener('click',async e=>{const t=e.target;
   const rq=t.closest('[data-rq]');if(rq){const id=SOC.scr.u.id,act=rq.dataset.rq;
     try{if(act==='block'){if(!confirm('Bloquer ce membre ?'))return;await sapi('contact',{id,act:'block'})}await sapi('rq',{id,act:act==='accept'?'accept':'delete'});
       toast({accept:'Demande acceptée',delete:'Demande supprimée',block:'Membre bloqué'}[act]);SOC.rqs=SOC.rqs.filter(c=>c.id!==id);await socRefresh();if(act==='accept')socChatScreen();else socBack()}catch(x){toast(x.message)}return}
+  const sgn=t.closest('[data-sgno]');if(sgn){const id=sgn.dataset.sgno,x=socSgx();if(!x.includes(id)){x.push(id);try{localStorage.setItem('lk.sgx',JSON.stringify(x.slice(-500)))}catch(e){}}
+    document.querySelectorAll('.sgc[data-uid="'+id+'"]').forEach(n=>n.remove());if(SOC.sug)SOC.sug.l=SOC.sug.l.filter(u=>u.id!==id);sapi('sugno',{id}).catch(()=>{});return}
   const ca=t.closest('[data-ca]');if(ca){const id=ca.closest('[data-uid]').dataset.uid;ca.disabled=true;
+    if(ca.closest('.sgc')){try{await sapi('contact',{id,act:'ask'});toast('Demande d\'ajout envoyée');document.querySelectorAll('.sgc[data-uid="'+id+'"]').forEach(n=>n.remove());if(SOC.sug)SOC.sug.l=SOC.sug.l.filter(u=>u.id!==id);socRefresh()}catch(x){ca.disabled=false;toast(x.message)}return}
     try{await sapi('contact',{id,act:ca.dataset.ca});toast({ask:'Demande d\'ajout envoyée',accept:'Contact ajouté',refuse:'Demande refusée',cancel:'Demande annulée',unblock:'Membre débloqué'}[ca.dataset.ca]||'OK');
       if(SOC.scr&&SOC.scr.k==='prof'){SOC.scr.loaded=0;socProfScreen()}else if(SOC.tab==='amis')socAmis();socRefresh()}catch(x){ca.disabled=false;toast(x.message)}return}
   const chat=t.closest('[data-chat]');if(chat)return socOpenChat(chat.dataset.chat);
@@ -4038,7 +4072,7 @@ $('soc').addEventListener('click',async e=>{const t=e.target;
   if(t.closest('#scMVgo')){try{await sapi('verifymail',{code:$('scMV').value});toast('Adresse confirmée ✓');socProfile()}catch(x){toast(x.message)}return}
   if(t.closest('#scMRe')){try{await sapi('resendmail');toast('Nouveau code envoyé')}catch(x){toast(x.message)}return}
   if(t.closest('#scVis'))return socGeo();
-  if(t.closest('#scHide')){try{await sapi('geo',{off:1});toast('Vous n\'êtes plus visible à proximité');socAmis()}catch(x){toast(x.message)}return}
+  if(t.closest('#scHide')){try{await sapi('geo',{off:1});if(SOC.me){SOC.me.vis=false;socSave()}toast('Vous n\'êtes plus visible à proximité');socAmis()}catch(x){toast(x.message)}return}
   if(t.closest('#scShare')){const text=`Rejoins-moi sur Leks'Academy ! Mon pseudo : @${SOC.me.p}`;try{if(navigator.share){await navigator.share({title:"Leks'Academy",text,url:APP_URL+'#communaute'});return}await navigator.clipboard.writeText(text+' '+APP_URL+'#communaute');toast('Invitation copiée')}catch(x){}return}
   if(t.closest('#scSave')){try{await sapi('profile',{nom:$('scN').value,bio:$('scB').value,niv:$('scL').value,pays:$('scY').value,ec:$('scE').value}).then(r=>{socPaysFromAcc($('scY').value);return r});toast('Profil enregistré');socProfile()}catch(x){toast(x.message)}return}
   if(t.closest('#scPhDel')){try{await sapi('photo',{del:1});toast('Photo retirée');socProfile()}catch(x){toast(x.message)}return}
@@ -5352,17 +5386,26 @@ const CERTS=[
  ['cjur','Certificat des codes et juridictions d\'Afrique','Codes et juridictions d\'Afrique',['codaf','jurafr','juri','travail','sntrav','penal','pp'],'les codes en vigueur au Gabon, au Sénégal, en CEMAC et en UEMOA, l\'organisation juridictionnelle, le droit du travail et le droit pénal'],
  ['crse','Certificat de droit du numérique, de l\'environnement et de la RSE','Numérique, environnement et RSE',['num','env','rse','minier','mer'],'la protection des données et les communications électroniques, le droit de l\'environnement, la responsabilité sociétale des entreprises, le contenu local, le droit minier et maritime']];
 const CERT_MIN=70;
-const certPct=c=>{let m=0,n=0;c[3].forEach(k=>{if(!T[k])return;const[a,b]=mastery(k);m+=a;n+=b});return n?Math.round(m/n*100):0};
+const certMN=c=>{let m=0,n=0;c[3].forEach(k=>{if(!T[k])return;const[a,b]=mastery(k);m+=a;n+=b});return[m,n]};
+const certPct=c=>{const[m,n]=certMN(c);return n?Math.floor(m/n*100):0};
+/* un certificat ne s'affiche et ne s'imprime qu'à partir de 70 % : la date d'obtention reste gardée même si de nouveaux articles font repasser sous le seuil */
+const certOk=c=>certPct(c)>=CERT_MIN;
+const certLeft=c=>{const[m,n]=certMN(c);return Math.max(0,Math.ceil(n*CERT_MIN/100)-m)};
 const certNo=c=>{const d=S.certs&&S.certs[c[0]]||'';let h=0;for(const ch of (S.name||'')+c[0]+d)h=(h*31+ch.charCodeAt(0))>>>0;return 'LF-'+(d.slice(0,4)||new Date().getFullYear())+'-'+c[0].toUpperCase()+'-'+h.toString(36).toUpperCase().slice(0,5).padStart(5,'0')};
 function renderCerts(){
   S.certs=S.certs||{};let ch=false;
   CERTS.forEach(c=>{if(certPct(c)>=CERT_MIN&&!S.certs[c[0]]){S.certs[c[0]]=new Date().toISOString().slice(0,10);ch=true;toast('Nouveau certificat : '+c[2])}});
   if(ch)save();
   if(document.activeElement!==$('cName'))$('cName').value=S.name||'';
-  $('certs').innerHTML=CERTS.map((c,i)=>{const p=certPct(c),ok=!!S.certs[c[0]];return `<button class="ccard ${ok?'':'off'}" data-i="${i}">${STAMP('c'+i)}<span><b>${esc(c[2])}</b><small>${ok?'<span class="ok">Obtenu le '+new Date(S.certs[c[0]]).toLocaleDateString('fr-FR')+'</span> · toucher pour l\'afficher':'Maîtrise '+p+' % · il faut '+CERT_MIN+' % des articles des tomes concernés'}</small><div class="mbar"><i style="width:${Math.min(100,p/CERT_MIN*100)}%"></i></div><small>Tomes : ${c[3].filter(k=>T[k]).map(k=>esc(T[k].n)).join(', ')}</small></span></button>`}).join('');
+  $('certs').innerHTML=CERTS.map((c,i)=>{const p=certPct(c),ok=!!S.certs[c[0]]&&p>=CERT_MIN,left=certLeft(c);return `<button class="ccard ${ok?'':'off lock'}" data-i="${i}">${STAMP('c'+i)}<span><b>${esc(c[2])}</b><small>${ok?'<span class="ok">Obtenu le '+new Date(S.certs[c[0]]).toLocaleDateString('fr-FR')+'</span> · toucher pour l\'afficher':'🔒 Maîtrise '+p+' % · il faut '+CERT_MIN+' %, encore '+left+' article'+(left>1?'s':'')+' à maîtriser'}</small><div class="mbar"><i style="width:${Math.min(100,p/CERT_MIN*100)}%"></i></div><small>Tomes : ${c[3].filter(k=>T[k]).map(k=>esc(T[k].n)).join(', ')}</small></span></button>`}).join('');
 }
 function openCert(i){
-  const c=CERTS[i],ok=!!(S.certs&&S.certs[c[0]]),p=certPct(c),d=ok?new Date(S.certs[c[0]]):new Date();
+  const c=CERTS[i],p=certPct(c);
+  if(p<CERT_MIN){const left=certLeft(c);
+    $('certv').innerHTML=`<div class="clock" role="document">${STAMP('k')}<h3>Certificat verrouillé</h3><p>${esc(c[2])}</p><div class="mbar"><i style="width:${Math.min(100,p/CERT_MIN*100)}%"></i></div><p class="dnote">Maîtrise actuelle : ${p} % sur les ${CERT_MIN} % demandés.</p><p>Il vous reste ${left} article${left>1?'s':''} à maîtriser dans les tomes : ${c[3].filter(k=>T[k]).map(k=>esc(T[k].n)).join(', ')}.</p><button class="btn line" id="cClose">Fermer</button></div>`;
+    $('certv').dataset.ok='0';$('certv').classList.add('on');return}
+  if(!S.certs)S.certs={};if(!S.certs[c[0]]){S.certs[c[0]]=new Date().toISOString().slice(0,10);save()}
+  const ok=true,d=new Date(S.certs[c[0]]);
   $('certv').innerHTML=`<div class="cbar"><button class="btn" id="cPrint">Imprimer ou enregistrer en PDF</button><button class="btn line" id="cClose">Fermer</button></div>
   <div class="cert"><div class="cf1"></div><div class="cf2"></div>${ok?'':'<div class="wm">SPÉCIMEN</div>'}<div class="cin">
    <span class="ck">LEKS'ACADEMY · PAR LEKS'FISCA</span><h2>Certificat</h2><h4>${esc(c[1].replace(/^Certificat /,''))}</h4>
@@ -5370,11 +5413,11 @@ function openCert(i){
    <p class="ctx">pour avoir démontré, au fil des épreuves de Leks'Academy, la maîtrise de ${esc(c[4])}, avec ${p} % des articles maîtrisés.</p>
    <div class="cft"><div class="cmeta">Délivré le ${d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}<br>N° ${certNo(c)}</div>${STAMP('v')}<div class="csg">${SIGN()}<b>Dave Lekogo</b><small>Pour Leks'Fisca</small></div></div>
   </div><div class="cdis">Certificat de réussite délivré par l'application Leks'Academy. Il atteste un parcours d'apprentissage et ne constitue pas un diplôme d'État.</div></div>`;
-  $('certv').classList.add('on');
+  $('certv').dataset.ok='1';$('certv').classList.add('on');
 }
 $('certs').addEventListener('click',e=>{const b=e.target.closest('.ccard');if(b)openCert(+b.dataset.i)});
 $('cName').addEventListener('input',e=>{S.name=e.target.value.slice(0,60);save()});
-$('certv').addEventListener('click',e=>{if(e.target.id==='cClose'||e.target.id==='certv')$('certv').classList.remove('on');if(e.target.id==='cPrint'){document.body.classList.add('printing');window.print();setTimeout(()=>document.body.classList.remove('printing'),500)}});
+$('certv').addEventListener('click',e=>{if(e.target.id==='cClose'||e.target.id==='certv')$('certv').classList.remove('on');if(e.target.id==='cPrint'&&$('certv').dataset.ok==='1'&&$('certv').querySelector('.cert')){document.body.classList.add('printing');window.print();setTimeout(()=>document.body.classList.remove('printing'),500)}});
 window.addEventListener('afterprint',()=>document.body.classList.remove('printing'));
 let deferred=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;renderInstall()});
