@@ -489,7 +489,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .recap p{margin:8px 0 0 30px;font-size:14px;color:var(--ink2)}
 .rbtn{display:grid;gap:10px;width:100%;margin-top:22px}
 @media(min-width:560px){.rbtn{grid-template-columns:1fr 1fr}}
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ivory);color:var(--ink);padding:10px 18px;border-radius:99px;font-size:14px;font-weight:600;opacity:0;transition:.3s;z-index:60;pointer-events:none;box-shadow:0 10px 30px #0008;max-width:90vw;overflow-wrap:anywhere}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ivory);color:var(--ink);padding:10px 18px;border-radius:99px;font-size:14px;font-weight:600;opacity:0;transition:.3s;z-index:400;pointer-events:none;box-shadow:0 10px 30px #0008;max-width:90vw;overflow-wrap:anywhere}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.stamp.go,.won .seal svg{opacity:1;transform:rotate(-12deg)}}
 
@@ -643,6 +643,7 @@ html[data-th=clair] .rfi{--ivory:#fffdf8}
 .bgprev{height:96px;border-radius:14px;margin:0 0 10px;background:#ffffff08 center/cover no-repeat;border:1px dashed #c9a75e55;display:grid;place-items:center;font-size:12px;opacity:.9}.bgprev.has{border-style:solid}
 .bgctl{display:grid;gap:10px;margin-top:12px}.bgctl[hidden]{display:none}.bgctl label{display:grid;grid-template-columns:80px 1fr;align-items:center;gap:10px;font-size:13px;text-align:left}.bgctl input[type=range]{width:100%;accent-color:var(--gold)}.bglab{font-size:13px;opacity:.85}
 .pshint{display:block;margin-top:6px;font-size:12px;line-height:1.35;opacity:.85;color:var(--tx3,#cdb9a3)}.pshint[data-ok='1']{color:var(--gold-hi)}
+.ferr{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#b3261e26;border:1px solid #e5737366;color:#ffd7d2;font-size:13.5px;line-height:1.4;text-align:left}.ferr[hidden]{display:none}
 </style>
 <script src="compteur.js" defer></script>
 </head>
@@ -4206,10 +4207,13 @@ $('wel').addEventListener('click',e=>{const t=e.target;
   if(t.id==='wel'||t.closest('#welX')||t.closest('#welL'))return welHide();
   if(t.closest('#welIn')){welHide();show('soc');setTimeout(()=>socAuthMode('in'),50)}
   if(t.closest('#welNM')){welHide();show('soc')}});
-$('wel').addEventListener('submit',async e=>{e.preventDefault();if(!$('welOk').checked){toast('Acceptez les règles de la communauté');return}const b=$('wGo');b.disabled=true;
+$('wel').addEventListener('submit',async e=>{e.preventDefault();const b=$('wGo');formErr(b,'');
+  if(pseudoFix($('wP').value).length<3)return formErr(b,'Identifiant : 3 caractères au moins (lettres, chiffres, point ou tiret bas).');
+  if($('wW').value.length<8)return formErr(b,'Mot de passe : 8 caractères au moins.');
+  if(!$('welOk').checked)return formErr(b,'Cochez la case pour accepter les règles de la communauté.');b.disabled=true;b.dataset.t=b.textContent;b.textContent='Création du compte…';
   try{const j=await sapi('signup',{pseudo:pseudoFix($('wP').value),pwd:$('wW').value,hint:$('wH').value,em:$('wM').value.trim(),ok:1});SOC.tok=j.token;socSave();SOC.rcPend=j.rc;SOC.tab='pr';if(j.me&&j.me.em&&!j.me.emv)SOC.vmail={sent:!!j.mailSent};
     try{localStorage.setItem('lk.welok','1')}catch(_){}welHide();show('soc');socRefresh();socLive();socPushLink();socBadge();socSyncUp(true);toast('Compte créé ✓ Notez votre code de récupération')}
-  catch(x){toast(x.message);b.disabled=false}});
+  catch(x){formErr(b,x.message||'La création du compte a échoué. Réessayez.');b.disabled=false;if(b.dataset.t)b.textContent=b.dataset.t}});
 function welMaybe(){if(SOC.tok){setTimeout(socNeedMailSheet,1500);return}try{const last=+localStorage.getItem('lk.welask')||0;if(!SOC.tok&&!localStorage.getItem('lk.welok')&&Date.now()-last>2*864e5&&location.hash!=='#communaute'&&!document.querySelector('#play.on')&&!document.getElementById('splash'))welShow()}catch(e){}}
 if(!document.getElementById('splash'))setTimeout(welMaybe,2500);
 /* ---------- tableau de bord (modération) ---------- */
@@ -4318,14 +4322,16 @@ $('soc').addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   if(f.classList.contains('sccf')){const i=f.querySelector('input'),x=i.value.trim(),k=f.closest('.scpost').dataset.k;if(!x)return;i.disabled=true;
     try{const j=await sapi('comment',{k,x});socPostUpd(j.p)}catch(x2){toast(x2.message);i.disabled=false}return}
   if(f.id!=='scAuth')return;const m=f.dataset.m,btn=$('scGo');
-  if(m==='up'&&pseudoFix($('scP').value).length<3){toast('Pseudo : 3 caractères au moins (lettres, chiffres, point ou tiret bas)');return}
-  if(m==='up'&&!$('scOk').checked){toast('Acceptez les règles de la communauté');return}
+  formErr(btn,'');
+  if(m==='up'&&pseudoFix($('scP').value).length<3)return formErr(btn,'Identifiant : 3 caractères au moins (lettres, chiffres, point ou tiret bas).');
+  if(m!=='in'&&$('scW').value.length<8)return formErr(btn,'Mot de passe : 8 caractères au moins.');
+  if(m==='up'&&!$('scOk').checked)return formErr(btn,'Cochez la case pour accepter les règles de la communauté.');
   btn.disabled=true;
   try{const j=await sapi(m==='up'?'signup':m==='in'?'login':'recover',m==='up'?{pseudo:pseudoFix($('scP').value),pwd:$('scW').value,nom:$('scN').value,niv:$('scL').value,pays:$('scY').value,ec:$('scE').value,hint:$('scH').value,em:$('scM').value.trim(),ok:1}:m==='in'?{pseudo:$('scP').value,pwd:$('scW').value}:{pseudo:SOC.recMode==='mail'?$('scRM').value.trim():$('scP').value,code:$('scRC').value,pwd:$('scW').value});
     SOC.tok=j.token;socSave();SOC.tab=m==='up'?'pr':'fil';if(j.rc)SOC.rcPend=j.rc;if(m==='up'&&j.me&&j.me.em&&!j.me.emv)SOC.vmail={sent:!!j.mailSent};
     if(m==='up')socPaysFromAcc($('scY').value);
     toast(m==='up'?'Bienvenue ! Notez votre code de récupération':m==='in'?'Connecté':'Nouveau mot de passe enregistré');socRender();socRefresh();socLive();socPushLink();socBadge();socSyncDown();socMeFill();try{localStorage.setItem('lk.welok','1')}catch(_){}}
-  catch(x){toast(x.message)}finally{btn.disabled=false}});
+  catch(x){formErr(btn,x.message||'Échec. Réessayez.')}finally{btn.disabled=false}});
 $('soc').addEventListener('input',e=>{const t=e.target;if(t.id==='scZ'&&SOC.scr&&SOC.scr.k==='crop'){SOC.scr.z=+t.value;socCropDraw();return}if(t.id==='scQ'){clearTimeout(scQT);scQT=setTimeout(()=>socSearch(t),350)}if(t.id==='scMQ'){clearTimeout(scMQT);scMQT=setTimeout(()=>socModSearch(t.value),350)}
   if(t.id==='scPx'){t.style.height='auto';t.style.height=Math.min(t.scrollHeight,260)+'px'}});
 $('soc').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('scrqs'))SOC.rqOpen=e.target.open},true);
@@ -5684,6 +5690,14 @@ function mnuModRender(){const el=$('mnuMod');if(!el)return;let me=null;try{me=SO
 /* v58 : panneaux du menu, photo de fond */
 
 /* v59 : pseudo normalisé à l'inscription (majuscules, accents, espaces, tirets) */
+
+/* v60 : erreurs visibles dans les formulaires, mise à jour automatique */
+function formErr(btn,msg){if(!btn)return toast(msg);let e=btn.parentNode.querySelector('.ferr');if(!e){e=document.createElement('p');e.className='ferr';e.setAttribute('role','alert');btn.insertAdjacentElement('beforebegin',e)}e.textContent=msg||'';e.hidden=!msg;if(msg){try{e.scrollIntoView({behavior:'smooth',block:'center'})}catch(x){}try{navigator.vibrate&&navigator.vibrate(60)}catch(x){}}}
+const BUILD='v60';
+async function verCheck(){if(document.hidden||inFrame)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||!j.v||j.v===BUILD)return;
+  const busy=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||document.querySelector('#play.on,#wel.on');
+  if(busy)return;try{if(sessionStorage.getItem('lk.vr')===j.v)return;sessionStorage.setItem('lk.vr',j.v)}catch(x){}try{const g=await navigator.serviceWorker.getRegistration();if(g)await g.update()}catch(x){}location.reload()}catch(x){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,20*60e3);setTimeout(verCheck,8000);
 function pseudoFix(s){return String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^@/,'').replace(/[\s\-'’]+/g,'_').replace(/[^a-z0-9_.]/g,'').replace(/_+/g,'_').slice(0,20)}
 function pseudoHint(inp,on){if(!inp)return;let h=inp.parentNode.querySelector('.pshint');if(!on){if(h)h.remove();return}if(!h){h=document.createElement('small');h.className='pshint';inp.insertAdjacentElement('afterend',h)}
   const raw=inp.value.trim(),p=pseudoFix(raw);h.textContent=!raw?'Lettres, chiffres, point ou tiret bas. Les espaces et tirets deviennent « _ ».':p.length<3?'3 caractères au moins.':(p!==raw?'Votre identifiant sera : '+p:'Identifiant valide');h.dataset.ok=p.length>=3?'1':''}
