@@ -216,7 +216,13 @@ nav.tabs{grid-area:nav;display:grid;grid-template-columns:repeat(7,minmax(0,1fr)
 .rmmsgs p.sys{align-self:center;background:none;color:var(--tx4,#bba792);font-size:12.5px;text-align:center}
 .rmform{display:grid;grid-template-columns:1fr 48px 56px;gap:8px;padding-top:6px}
 .scavw{position:relative;display:inline-flex;flex:none;line-height:0}
-.rmform.dmf{grid-template-columns:1fr 44px 44px 56px}.rmform.dmf.novc{grid-template-columns:1fr 44px 56px}
+.rmform.dmf{grid-template-columns:1fr 44px 44px 56px}
+.scch>span{display:inline-flex;flex-direction:column;line-height:1.15}.sctyp{font-size:11.5px;font-weight:500;color:#4fd48a;font-style:italic}.sctyp[hidden]{display:none}
+.scvu{color:#6cc3ff;font-weight:600}
+#lbv{position:fixed;inset:0;z-index:90;background:#0009;display:none;align-items:flex-end;justify-content:center}#lbv.on{display:flex}
+.lbl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.lbl li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;border:1px solid #c9a75e2e;background:#ffffff08}
+.lbl li.me{border-color:var(--gold,#c9a75e);background:#c9a75e1f}.lbr{width:26px;text-align:center;font-weight:700;font-size:15px;flex:none}
+.lbn{flex:1;min-width:0;display:flex;flex-direction:column}.lbn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lbn small{font-size:11.5px;opacity:.75}.lbv{color:var(--gold-hi,#e7cf96);white-space:nowrap}.rmform.dmf.novc{grid-template-columns:1fr 44px 56px}
 .rmmsgs p.ono{font-family:var(--serif,Georgia,serif);font-size:22px;font-weight:700;font-style:italic;color:var(--gold-hi,#e7cf96);background:linear-gradient(135deg,#c9a75e2e,#c9a75e10);letter-spacing:.01em}
 .rmmsgs p[data-rk],.rmmsgs p[data-dmi]{position:relative;cursor:pointer}
 .rxs{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.rxs i{font-style:normal;font-size:12.5px;background:#00000040;border:1px solid #ffffff22;border-radius:999px;padding:1px 7px;line-height:1.5}.rxs i.me{border-color:var(--gold,#c9a75e);background:#c9a75e33}
@@ -2912,6 +2918,33 @@ const LEX=[
 ["admin", "Retrait", "Disparition rétroactive d'un acte administratif décidée par son auteur."],
 ["admin", "Abrogation", "Disparition d'un acte pour l'avenir seulement."]
 ];
+/* défi du jour et classement de la semaine */
+const djDay=()=>new Date().toISOString().slice(0,10);
+const djEvening=()=>new Date().getUTCHours()>=20;
+function djSeed(){let h=2166136261;for(const c of 'leks-defj-'+djDay())h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return (h%2147483646)+1}
+function wkKey(d){d=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const dn=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-dn);const y=new Date(Date.UTC(d.getUTCFullYear(),0,1));return d.getUTCFullYear()+'-W'+String(Math.ceil(((d-y)/864e5+1)/7)).padStart(2,'0')}
+function wkXp(){const k=wkKey(new Date());if(!S.wk||S.wk.k!==k){S.wk={k,x0:S.wk&&S.wk.k?S.xp:Math.max(0,S.xp)};try{save()}catch(e){}}return Math.max(0,S.xp-S.wk.x0)}
+function lbSheet(title,html){let o=$('lbv');if(!o){o=document.createElement('div');o.id='lbv';o.setAttribute('role','dialog');document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('#lbX'))o.classList.remove('on')})}
+  o.setAttribute('aria-label',title);o.innerHTML=`<div class="stsh lbsh"><button class="welx" id="lbX" aria-label="Fermer">×</button><h2>${esc(title)}</h2>${html}</div>`;o.classList.add('on')}
+const lbRow=(i,u,v,sub,me)=>`<li class="${me?'me':''}"><span class="lbr">${i===1?'🥇':i===2?'🥈':i===3?'🥉':i}</span>${typeof socAv==='function'&&u.id?socAv(u,'xs'):''}<span class="lbn"><b>${esc(u.n||(u.p?'@'+u.p:'Moi'))}</b>${sub?`<small>${esc(sub)}</small>`:''}</span><b class="lbv">${v}</b></li>`;
+async function djOpen(){const d=djDay(),mine=S.dj&&S.dj.d===d?S.dj:null;
+  let h=`<p class="dnote">Les mêmes 10 questions pour tous les membres aujourd'hui (jour GMT). ${mine?`Votre score : <b>${nf(mine.s)} pts</b>, ${mine.g}/10 bonnes réponses.`:'Vous n\'avez pas encore joué aujourd\'hui.'}</p>`;
+  if(!mine)h+=`<button class="btn" id="djGo" style="width:100%">Jouer le défi du jour</button>`;
+  if(!djEvening()){lbSheet('Défi du jour',h+'<p class="lead" style="margin-top:14px">Le classement est dévoilé ce soir à 20 h GMT (20 h à Dakar, 21 h à Libreville).</p><div id="djY"></div>');}
+  else lbSheet('Défi du jour',h+'<div id="djL"><p class="rmwait">Chargement du classement…</p></div>');
+  const draw=async(day,box,title)=>{const b=$(box);if(!b)return;if(!SOC.tok){b.innerHTML='<p class="dnote">Connectez-vous dans Communauté pour apparaître au classement.</p>';return}
+    try{const j=await sapi('drank',{d:day});if(!$(box))return;b.innerHTML=(title?`<h3 class="rmt">${title}</h3>`:'')+(j.l.length?`<p class="dnote">${j.n} participant${j.n>1?'s':''}${j.me?` · vous êtes ${j.me}${j.me===1?'er':'e'}`:''}</p><ol class="lbl">${j.l.map(u=>lbRow(u.rk,u,nf(u.s)+' pts',u.g+'/10'+(u.fr?' · ami':''),SOC.me&&u.id===SOC.me.id)).join('')}</ol>`:'<p class="dnote">Personne n\'a encore joué ce défi.</p>')}
+    catch(e){b.innerHTML='<p class="dnote">Le classement entre membres arrive avec la mise à jour du serveur prévue le 8 janvier.</p>'}};
+  if(djEvening())draw(d,'djL','');else{const y=new Date(Date.now()-864e5).toISOString().slice(0,10);draw(y,'djY','Classement d\'hier')}}
+document.addEventListener('click',e=>{if(e.target.closest('#djGo')){$('lbv').classList.remove('on');start('defj')}});
+async function wkOpen(){const me={id:SOC.me&&SOC.me.id,n:SOC.me?(SOC.me.n||'@'+SOC.me.p):'Moi',p:SOC.me&&SOC.me.p,ph:SOC.me&&SOC.me.ph},k=wkKey(new Date()),mx=wkXp();
+  lbSheet('Classement de la semaine',`<p class="dnote">XP gagnés depuis lundi. Remise à zéro chaque lundi.</p><div id="wkL"><p class="rmwait">Chargement…</p></div>`);
+  let L=[{u:me,x:mx,me:1}],note='';
+  if(!SOC.tok)note='Connectez-vous dans Communauté pour vous comparer à vos amis.';
+  else try{const c=await sapi('contacts');const F=(c.f||[]);let any=false;for(const u of F){if(u.sc){any=true;L.push({u,x:u.sc.wk===k?(u.sc.wx|0):0})}}
+    if(!any)note=F.length?'Les scores de vos amis s\'afficheront après la mise à jour du serveur prévue le 8 janvier, sauf pour ceux qui les masquent.':'Ajoutez des amis dans Communauté pour vous mesurer à eux.'}catch(e){note='Classement des amis indisponible hors connexion.'}
+  L.sort((a,b)=>b.x-a.x);const b=$('wkL');if(!b)return;
+  b.innerHTML=`<ol class="lbl">${L.map((r,i)=>lbRow(i+1,r.u,nf(r.x)+' XP','',r.me)).join('')}</ol>${note?`<p class="dnote">${note}</p>`:''}`}
 const RANKS=[[0,'Auditeur libre'],[600,'Clerc'],[1600,'Collaborateur'],[3200,'Associé'],[5500,'Conseiller'],[8500,'Jurisconsulte'],[12500,'Membre de l\'Académie']];
 const ROMAN=['I','II','III','IV','V','VI','VII'];
 const SEALS=[
@@ -3143,6 +3176,8 @@ function renderShelf(){
    <button class="card" data-m="salle"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h11v8H8l-4 3zM15 9h5v8l-3-2h-6v-2"/></svg></span><span><b>Salle en ligne</b><small>En direct avec vos amis, chacun sur son téléphone, chat inclus</small></span><span class="go">Entrer</span></button>
    ${LIVEQ.length?`<button class="card" data-m="live"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.5"/></svg></span><span><b>Questions du moment</b><small>${LIVEQ.length} question${LIVEQ.length>1?'s':''} sur l'actualité juridique, publiées par Leks'Academy</small></span><span class="go">Jouer</span></button>`:''}
    <button class="card" data-m="soc"><span class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 13.8c2.6-.3 4.7 1.4 5.5 4.2"/></svg></span><span><b>Communauté</b><small>Votre compte, vos contacts, messages privés et membres à proximité</small></span><span class="go">${window.__socb||'Entrer'}</span></button>
+   <button class="card" data-m="defj"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/></svg></span><span><b>Défi du jour</b><small>${S.dj&&S.dj.d===djDay()?'Votre score : '+nf(S.dj.s)+' pts · '+(djEvening()?'classement disponible':'classement ce soir à 20 h GMT'):'Les mêmes 10 questions pour tous les membres, 20 secondes chacune'}</small></span><span class="go">${S.dj&&S.dj.d===djDay()?'Classement':'Jouer'}</span></button>
+   <button class="card" data-m="wk"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg></span><span><b>Classement de la semaine</b><small>Vos XP gagnés depuis lundi face à vos amis : ${nf(wkXp())} XP pour vous</small></span><span class="go">Voir</span></button>
    <button class="card" data-m="duel"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 4l9 9M4 4h4M4 4v4M20 4l-9 9M20 4h-4M20 4v4M7 14l3 3M17 14l-3 3M5 19l3-3M19 19l-3-3"/></svg></span><span><b>Défi entre amis</b><small>2 à 8 joueurs sur ce téléphone, ou en ligne par lien</small></span><span class="go">Défier</span></button>
    <button class="card" data-m="blitz"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9"/></svg></span><span><b>Plaidoirie éclair</b><small>10 articles tirés de tous les tomes, 20 secondes chacun</small></span><span class="go">Plaider</span></button>
    <button class="card${nm?'':' idle'}" data-m="rev"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h10v18l-5-4-5 4z"/></svg></span><span><b>Révisions</b><small>${nm?nm+' article'+(nm>1?'s':'')+' à revoir':'Vos réponses fausses viendront ici'}</small></span><span class="go">${nm?'Revoir':'?'}</span></button>${nm?`<button class="card" data-m="fiches"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM8 9h8M8 13h8M8 17h5"/></svg></span><span><b>Fiches de révision</b><small>Vos erreurs expliquées : bonne réponse, notion, pièges</small></span><span class="go">Lire</span></button>`:''}
@@ -3200,7 +3235,7 @@ function closeTome(){$('back').classList.remove('on');$('sheet').classList.remov
 $('shelves').addEventListener('click',e=>{const s=e.target.closest('.spine');if(s)openTome(s.dataset.k)});
 $('back').addEventListener('click',closeTome);
 $('tGo').addEventListener('click',()=>{$('cover').classList.add('open');snd('page');setTimeout(()=>{closeTome();start('tome',sel)},reduce?0:480)});
-$('ex').addEventListener('click',e=>{if(e.target.closest('#wOk')){if(S.word!==today()){S.word=today();S.xp+=5;save();try{snd('page')}catch(_){}renderTop();renderShelf();toast('Mot retenu. +5 XP')}return}if(e.target.closest('#wLex')){show('lex');return}if(e.target.closest('#cShare')){shareCite();return}const c=e.target.closest('.card[data-m]');if(!c||c.disabled)return;if(c.dataset.m==='duel')return openDuel();if(c.dataset.m==='salle')return openRoom();if(c.dataset.m==='soc')return openSoc();if(c.dataset.m==='fiches')return openFiches();start(c.dataset.m)});
+$('ex').addEventListener('click',e=>{if(e.target.closest('#wOk')){if(S.word!==today()){S.word=today();S.xp+=5;save();try{snd('page')}catch(_){}renderTop();renderShelf();toast('Mot retenu. +5 XP')}return}if(e.target.closest('#wLex')){show('lex');return}if(e.target.closest('#cShare')){shareCite();return}const c=e.target.closest('.card[data-m]');if(!c||c.disabled)return;if(c.dataset.m==='duel')return openDuel();if(c.dataset.m==='salle')return openRoom();if(c.dataset.m==='soc')return openSoc();if(c.dataset.m==='fiches')return openFiches();if(c.dataset.m==='wk')return wkOpen();start(c.dataset.m)});
 /* barème */
 const BR=[[0,1e6,0],[1e6,3e6,.1],[3e6,8e6,.25],[8e6,Infinity,.4]];
 const BC=['#b9ad9c','#d4b87a','#c9a75e','#b07a4a','#9a3a3f','#7d2532','#6b1d2a','#4a1019'];
@@ -3276,7 +3311,7 @@ $('lex').addEventListener('click',e=>{const c=e.target.closest('.fiche');if(c){c
 
 /* défi entre amis */
 let DU=null;
-const timed=m=>m==='blitz'||m==='defi';
+const timed=m=>m==='blitz'||m==='defi'||m==='defj';
 const newSeed=()=>Math.floor(Math.random()*2147483646)+1;
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function seededPool(src,seed){const r=rng(seed),a=(T[src]?Q.filter(q=>q.w===src):Q).slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,10)}
@@ -3863,6 +3898,10 @@ const socTime=t=>{const d=new Date(t),n=new Date(),s=(n-d)/1000;if(s<60)return '
 const socTxt=x=>esc(x).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener nofollow ugc">$1</a>');
 async function socTopic(k){const h=new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode(k)));return 'leksacademy/'+[...h.slice(0,12)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const dmTopic=id=>socTopic('leks-dm:'+id),chTopic=c=>socTopic('leks-ch:'+c);
+const typH=async id=>{const h=new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode('leks-typ:'+id)));return [...h.slice(0,6)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+let typLast=0;
+async function typSend(){const s=SOC.scr;if(!s||s.k!=='chat'||!SOC.mq||!SOC.mq.ok||Date.now()-typLast<3000)return;typLast=Date.now();try{SOC.mq.pub(await dmTopic(s.u.id),te.encode('w:'+await typH(SOC.me.id)))}catch(e){}}
+async function typHit(h){const s=SOC.scr;if(!s||s.k!=='chat')return;if(h!==await typH(s.u.id))return;const e=$('scTyp');if(!e)return;e.hidden=false;clearTimeout(SOC.typT);SOC.typT=setTimeout(()=>{const x=$('scTyp');if(x)x.hidden=true},5000)}
 const socTotal=()=>SOC.unread+SOC.req+SOC.unrq+(SOC.ntn||0);
 
 /* ---------- ouverture, navigation ---------- */
@@ -4035,21 +4074,24 @@ function socMsgList(){const b=$('scML');if(!b)return;
   const row=c=>`<li data-chat="${c.id}">${socAv(c)}<span><b>${socNm(c)}</b><small>${c.me?'Vous : ':''}${esc(c.x)}</small></span><span class="scmeta"><small>${socTime(c.t)}</small>${c.k?`<i class="bdg">${c.k}</i>`:''}</span></li>`;
   b.innerHTML=(SOC.rqs.length?`<details class="scrqs"${SOC.rqOpen?' open':''}><summary>Demandes de messages <i class="bdg">${SOC.rqs.length}</i></summary><p class="dnote">Des membres qui ne sont pas dans vos contacts vous ont écrit. Ils ne savent pas si vous avez lu leur message tant que vous ne répondez pas.</p><ul class="sclist">${SOC.rqs.map(row).join('')}</ul></details>`:'')
    +(SOC.conv.length?`<ul class="sclist">${SOC.conv.map(row).join('')}</ul>`:`<p class="rmwait">Aucune discussion pour le moment.</p><p class="dnote" style="text-align:center">Cherchez un pseudo ci-dessus, ou ouvrez le profil d'un membre depuis le fil, un salon ou « Amis ».</p>`)}
-async function socOpenChat(id){let u=SOC.conv.find(c=>c.id===id)||SOC.rqs.find(c=>c.id===id);
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='scT')typSend()});
+async function socOpenChat(id){SOC.rd=0;let u=SOC.conv.find(c=>c.id===id)||SOC.rqs.find(c=>c.id===id);
   if(!u){try{u=(await sapi('user',{id})).u}catch(e){toast(e.message);return}}
   SOC.msgs=[];socGo({k:'chat',u:Object.assign({},u)})}
 function socChatScreen(){const u=SOC.scr.u,rq=SOC.rqs.some(c=>c.id===u.id),pend=!u.fr&&!rq&&u.pend&&!u.ok;
-  $('soc').innerHTML=`<div class="rmh"><button class="cback" id="scBack">‹ Retour</button><b class="scch" data-prof="${u.id}">${socAv(u)} ${socNm(u)}</b><span><button class="scb" data-umenu="${u.id}">⋯</button></span></div>
+  $('soc').innerHTML=`<div class="rmh"><button class="cback" id="scBack">‹ Retour</button><b class="scch" data-prof="${u.id}">${socAv(u)} <span>${socNm(u)}<small class="sctyp" id="scTyp" hidden>en train d'écrire…</small></span></b><span><button class="scb" data-umenu="${u.id}">⋯</button></span></div>
    ${rq?`<div class="scbanner"><p><b>${socNm(u)}</b> n'est pas dans vos contacts et vous a écrit.</p><div class="scbtns"><button class="scb ok" data-rq="accept">Accepter</button><button class="scb" data-rq="delete">Supprimer</button><button class="scb warn" data-rq="block">Bloquer</button></div></div>`:''}
    ${pend?`<div class="scbanner"><p>Votre message est arrivé dans ses <b>demandes de messages</b>. Vous pourrez continuer dès qu'il ou elle répond (3 messages au plus d'ici là).</p></div>`:''}
    <div class="rmbody rmchat" style="padding-bottom:0"><div class="rmmsgs" id="scMsgs"><p class="sys">Chargement…</p></div>
    ${onoPanel('scOno')}<form class="rmform dmf${SOC.rx?'':' novc'}" id="scF" style="padding-bottom:max(12px,env(safe-area-inset-bottom))"><input id="scT" maxlength="1000" autocomplete="off" placeholder="Votre message" enterkeyhint="send"><span class="rmrec" id="scRec" hidden><i></i><b id="scRecT">0:00</b><small>Vocal en cours</small><button type="button" id="scRecX">Annuler</button></span><button type="button" class="btn line rmmic" id="scOnoT" aria-label="Onomatopées">😀</button><button type="button" class="btn line rmmic" id="scMic" aria-label="Enregistrer un message vocal"${SOC.rx?'':' hidden'}>🎙️</button><button class="btn" aria-label="Envoyer">➤</button></form></div>`;
   if(SOC.msgs.length)socMsgsHtml();socLoadMsgs();clearInterval(SOC.poll);SOC.poll=setInterval(()=>{if(!document.hidden)socLoadMsgs()},15000)}
 function socMsgsHtml(){const b=$('scMsgs');if(!b)return;const me=SOC.me.id,end=b.scrollHeight-b.scrollTop-b.clientHeight<80;
-  b.innerHTML=SOC.msgs.length?SOC.msgs.map(m=>`<p class="${m.f===me?'mine':''}${isOno(m.x)?' ono':''}${m.au?' rmvc':''}" data-dmi="${esc(m.i)}">${m.au?`<span class="dmau" data-au="${esc(m.au)}">${SOC.vcache&&SOC.vcache[m.au]?`<audio controls src="${SOC.vcache[m.au]}"></audio>`:`<button type="button" class="dmplay" data-auk="${esc(m.au)}">▶ Écouter</button>`}</span><small>🎙️ Vocal · ${m.du|0} s</small>`:socTxt(m.x)}${rxChips(m.r,me)}${SOC.rx&&SOC.rxk===m.i?rxBar(m.i):''}<small class="sct">${socTime(m.t)}</small></p>`).join(''):'<p class="sys">Écrivez le premier message. Restez courtois : le bouton ⋯ permet de bloquer ou signaler.</p>';
+  const lastMine=[...SOC.msgs].reverse().find(m=>m.f===me),seen=lastMine&&SOC.rd&&SOC.rd>=lastMine.t?lastMine.i:null;
+  b.innerHTML=SOC.msgs.length?SOC.msgs.map(m=>`<p class="${m.f===me?'mine':''}${isOno(m.x)?' ono':''}${m.au?' rmvc':''}" data-dmi="${esc(m.i)}">${m.au?`<span class="dmau" data-au="${esc(m.au)}">${SOC.vcache&&SOC.vcache[m.au]?`<audio controls src="${SOC.vcache[m.au]}"></audio>`:`<button type="button" class="dmplay" data-auk="${esc(m.au)}">▶ Écouter</button>`}</span><small>🎙️ Vocal · ${m.du|0} s</small>`:socTxt(m.x)}${rxChips(m.r,me)}${SOC.rx&&SOC.rxk===m.i?rxBar(m.i):''}<small class="sct">${socTime(m.t)}${m.i===seen?' · <span class="scvu">✓✓ Vu</span>':''}</small></p>`).join(''):'<p class="sys">Écrivez le premier message. Restez courtois : le bouton ⋯ permet de bloquer ou signaler.</p>';
   if(end||!b.dataset.s){b.scrollTop=b.scrollHeight;b.dataset.s=1}}
 async function socLoadMsgs(){const s=SOC.scr;if(!s||s.k!=='chat')return;const u=s.u,since=SOC.msgs.length?SOC.msgs[SOC.msgs.length-1].t:0;
   try{const j=await sapi('msgs',{with:u.id,since});if(SOC.scr!==s)return;if(j.rx&&!SOC.rx){SOC.rx=1;const mc=$('scMic'),f=$('scF');if(mc)mc.hidden=false;if(f)f.classList.remove('novc')}
+    if(typeof j.rd==='number'&&j.rd!==SOC.rd){SOC.rd=j.rd;if(!j.l.length)socMsgsHtml()}
     const ids=new Set(SOC.msgs.map(m=>m.i));let upd=false;for(const m of j.l)if(ids.has(m.i)){const i=SOC.msgs.findIndex(x=>x.i===m.i);if(JSON.stringify(SOC.msgs[i])!==JSON.stringify(m)){SOC.msgs[i]=m;upd=true}}const add=j.l.filter(m=>!ids.has(m.i));
     if(upd&&!add.length)socMsgsHtml();
     if(add.length||!SOC.msgs.length){SOC.msgs=SOC.msgs.concat(add);socMsgsHtml();if(add.some(m=>m.f!==SOC.me.id)&&since)try{snd('page')}catch(e){}}}catch(e){const b=$('scMsgs');if(b&&!SOC.msgs.length)b.innerHTML=`<p class="sys">${esc(e.message)}</p>`}}
@@ -4316,7 +4358,7 @@ async function socVerReq(){if(!SOC.vproof){toast('Ajoutez la photo du justificat
   try{await sapi('verreq',{t:$('scVt').value,o:$('scVo').value,n:$('scVn').value,proof:SOC.vproof});SOC.vproof=null;toast('Demande envoyée à la modération');socProfile()}catch(e){toast(e.message);b.disabled=false}}
 /* ---------- temps réel : « sonnette » MQTT (sans contenu) puis lecture sur le serveur ---------- */
 async function socLive(){if(SOC.mq||!SOC.me)return;const topic=await dmTopic(SOC.me.id);let k=0;
-  const go=()=>{const mq=mqConnect(BROKERS[k%BROKERS.length],'lks'+Math.random().toString(36).slice(2,10),()=>{if(SOC.scr&&SOC.scr.k==='chat')socLoadMsgs();socRefresh()},st=>{if(st==='fail'||st==='down'){if(SOC.mq===mq&&SOC.open){SOC.mq=null;k++;if(k<4)setTimeout(()=>{if(SOC.open&&!SOC.mq)go()},2000)}}});SOC.mq=mq;mq.sub(topic)};go()}
+  const go=()=>{const mq=mqConnect(BROKERS[k%BROKERS.length],'lks'+Math.random().toString(36).slice(2,10),(t,b)=>{let x='';try{x=td.decode(b)}catch(e){}if(x.startsWith('w:'))return typHit(x.slice(2));const e=$('scTyp');if(e)e.hidden=true;if(SOC.scr&&SOC.scr.k==='chat')socLoadMsgs();socRefresh()},st=>{if(st==='fail'||st==='down'){if(SOC.mq===mq&&SOC.open){SOC.mq=null;k++;if(k<4)setTimeout(()=>{if(SOC.open&&!SOC.mq)go()},2000)}}});SOC.mq=mq;mq.sub(topic)};go()}
 function socBadge(){const n=SOC.tok?socTotal()+(SOC.me&&SOC.me.adm?SOC.modn:0):0;window.__socb=SOC.tok?(n?`<i class="bdg">${n}</i>`:'Ouvrir'):'Entrer';const c=document.querySelector('.card[data-m="soc"] .go');if(c)c.innerHTML=window.__socb;
   const tb=$('socTabB');if(tb){tb.hidden=!n;tb.textContent=n>99?'99+':n}}
 /* notifications des messages : abonnement push même dans l'application Android (délégation des notifications, APK 1.7) */
@@ -4475,8 +4517,8 @@ function socRedGet(){const o={};let n=0;try{for(let i=0;i<localStorage.length;i+
 function socRedPut(r){if(!r||typeof r!=='object')return;try{for(const[k,v]of Object.entries(r))if(/^[\w-]{1,80}$/.test(k)&&typeof v==='string'&&!localStorage.getItem('leks-red-'+k))localStorage.setItem('leks-red-'+k,v)}catch(e){}}
 const socPay=()=>Object.assign({},S,{_red:socRedGet()});
 /* niveau et score montrés aux autres membres (sauf si masqués dans Profil › Confidentialité) */
-function socSum(){const na=Object.keys(S.ok||{}).filter(id=>Q.some(q=>q.id===id)).length,tm=Object.keys(T).filter(k=>{const[m,n]=mastery(k);return n&&m/n>=.7}).length;
-  return {xp:Math.round(S.xp||0),rk:rank(),na,st:streakNow(),tm,hs:S.hsc?1:0}}
+function socSum(){const wx=wkXp(),wk=S.wk.k,na=Object.keys(S.ok||{}).filter(id=>Q.some(q=>q.id===id)).length,tm=Object.keys(T).filter(k=>{const[m,n]=mastery(k);return n&&m/n>=.7}).length;
+  return {xp:Math.round(S.xp||0),rk:rank(),na,st:streakNow(),tm,hs:S.hsc?1:0,wx,wk}}
 let socHereOff=false;
 async function socHere(){if(!SOC.tok||document.hidden||socHereOff)return;try{await sapi('here',{hp:S.hpr?1:0})}catch(e){if(e.status===400||e.status===404)socHereOff=true}}
 setInterval(socHere,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)socHere()});
@@ -6039,7 +6081,7 @@ function modErr(e){const m=(e&&e.message)||'',s=e&&e.status;
   if(s===429)return 'Limite atteinte : 10 envois par heure. Réessayez plus tard.';
   return 'Envoi impossible : '+(m||'erreur du serveur')+'.'}
 function formErr(btn,msg){if(!btn)return toast(msg);let e=btn.parentNode.querySelector('.ferr');if(!e){e=document.createElement('p');e.className='ferr';e.setAttribute('role','alert');btn.insertAdjacentElement('beforebegin',e)}e.textContent=msg||'';e.hidden=!msg;if(msg){try{e.scrollIntoView({behavior:'smooth',block:'center'})}catch(x){}try{navigator.vibrate&&navigator.vibrate(60)}catch(x){}}}
-const BUILD='v67';
+const BUILD='v68';
 async function verCheck(){if(document.hidden||inFrame)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||!j.v||j.v===BUILD)return;
   const busy=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||document.querySelector('#play.on,#wel.on');
   if(busy)return;try{if(sessionStorage.getItem('lk.vr')===j.v)return;sessionStorage.setItem('lk.vr',j.v)}catch(x){}try{const g=await navigator.serviceWorker.getRegistration();if(g)await g.update()}catch(x){}location.reload()}catch(x){}}
@@ -6122,6 +6164,7 @@ function start(mode,k){
   else if(mode==='live'){pool=shuffle(LIVEQ.slice()).slice(0,10);if(!pool.length){toast('Pas encore de questions du moment');return}}
   else if(mode==='rev'){pool=shuffle(Q.filter(q=>S.miss[q.id])).slice(0,8);if(!pool.length){toast('Aucune erreur à revoir pour l\'instant. Jouez un tome : chaque réponse fausse sera classée ici.');return}}
   else if(mode==='defi')pool=seededPool(DU.src,DU.seed);
+  else if(mode==='defj'){if(S.dj&&S.dj.d===djDay())return djOpen();pool=seededPool('all',djSeed())}
   else pool=[dailyQ()];
   G={mode,k,qs:pool.map(prep),i:0,score:0,good:0,combo:0,maxCombo:0,lives:5,log:[],fixedNow:0};
   $('lives').hidden=mode!=='tome';$('tmr').hidden=!timed(mode);$('tline').hidden=!timed(mode);
@@ -6129,7 +6172,7 @@ function start(mode,k){
   $('marks').innerHTML=G.qs.map(()=>'<i></i>').join('');
   $('play').classList.add('on');ask();
 }
-function label(q){const t=T[q.w];if(G.mode==='defi')return 'Défi · '+DU.players[DU.cur].n+' · '+t.n;return(G.mode==='tome'?'Tome '+t.num:G.mode==='live'?'Questions du moment':G.mode==='blitz'?'Plaidoirie éclair':G.mode==='rev'?'Révisions':'Article du jour')+' · '+t.n}
+function label(q){const t=T[q.w];if(G.mode==='defj')return 'Défi du jour · '+t.n;if(G.mode==='defi')return 'Défi · '+DU.players[DU.cur].n+' · '+t.n;return(G.mode==='tome'?'Tome '+t.num:G.mode==='live'?'Questions du moment':G.mode==='blitz'?'Plaidoirie éclair':G.mode==='rev'?'Révisions':'Article du jour')+' · '+t.n}
 function ask(){
   const q=G.qs[G.i];G.done=false;$('fb').classList.remove('on');
   [...$('marks').children].forEach((m,i)=>m.classList.toggle('cur',i===G.i&&!/ok|ko/.test(m.className)));
@@ -6173,13 +6216,14 @@ function finish(){try{if(G&&G.qs)statPing('quiz',{g:G.good,n:G.qs.length})}catch
   if(G.mode==='tome'&&(S.best[G.k]==null||p>S.best[G.k]))S.best[G.k]=p;
   if(G.mode==='blitz'&&(S.best.eclair==null||p>S.best.eclair))S.best.eclair=p;
   if(G.mode==='daily')S.daily=today();
+  if(G.mode==='defj'){S.dj={d:djDay(),s:G.score,g:G.good};if(SOC.tok)sapi('dsub',{d:S.dj.d,s:G.score,g:G.good}).catch(()=>{})}
   const td=today();if(S.last!==td){S.streak=S.last===yesterday()?S.streak+1:1;S.last=td;notifSync()}
   const won=[],give=id=>{if(!S.seals[id]){S.seals[id]=1;won.push(id)}};
   give('premiere');if(G.mode==='tome'&&p===1)give('parfait');if(G.maxCombo>=5)give('combo5');if(G.mode==='blitz'&&p>=.7)give('eclair');
   if(Object.keys(T).every(k=>S.opened[k]))give('six');if(S.streak>=3)give('serie3');if(S.fixed>=5)give('repentir');if(Q.every(q=>S.ok[q.id]))give('juris');
   save();renderAll();const up=rank()>before;
   const men=over?'Ajourné':mention(p),menTxt=men==='Félicitations'?'Félicitations du jury':men==='Ajourné'?'Ajourné':'Mention '+men.toLowerCase();
-  const msg=over?'Cinq rejets : le crédit est épuisé. Relisez les motifs, puis retentez.':G.mode==='daily'?(p?'Article validé, points doublés. À demain.':'L\'article rejoint vos révisions. À demain.'):p===1?'Aucune réserve. La décision est rendue à l\'unanimité.':p>=.7?'Une copie solide. Les points faibles sont notés ci-dessous.':'Les articles manqués rejoignent vos révisions. Reprenez-les.';
+  const msg=over?'Cinq rejets : le crédit est épuisé. Relisez les motifs, puis retentez.':G.mode==='daily'?(p?'Article validé, points doublés. À demain.':'L\'article rejoint vos révisions. À demain.'):G.mode==='defj'?'Score enregistré pour le défi du jour. Le classement est dévoilé ce soir à 20 h GMT, dans la carte « Défi du jour ».':p===1?'Aucune réserve. La décision est rendue à l\'unanimité.':p>=.7?'Une copie solide. Les points faibles sont notés ci-dessous.':'Les articles manqués rejoignent vos révisions. Reprenez-les.';
   $('marks').querySelectorAll('i.cur').forEach(m=>m.classList.remove('cur'));
   $('pin').innerHTML=`<div class="res"><div class="k">${esc(G.mode==='tome'?'Tome '+T[G.k].num+' · '+T[G.k].n:G.mode==='blitz'?'Plaidoirie éclair':G.mode==='rev'?'Révisions':'Article du jour')}</div>
    <div class="big">${G.good}<span>/${n}</span></div><div class="men">${esc(menTxt)}</div>
