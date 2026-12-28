@@ -215,6 +215,36 @@ nav.tabs{grid-area:nav;display:grid;grid-template-columns:repeat(7,minmax(0,1fr)
 .rmmsgs p.mine{align-self:flex-end;background:#c9a75e33;border-radius:14px 14px 4px 14px}
 .rmmsgs p.sys{align-self:center;background:none;color:var(--tx4,#bba792);font-size:12.5px;text-align:center}
 .rmform{display:grid;grid-template-columns:1fr 48px 56px;gap:8px;padding-top:6px}
+.scavw{position:relative;display:inline-flex;flex:none;line-height:0}
+.scon{position:absolute;right:1px;bottom:1px;width:28%;height:28%;min-width:9px;min-height:9px;max-width:16px;max-height:16px;border-radius:50%;background:#31c26b;border:2px solid #1d070c;box-sizing:border-box}
+.spon{color:#4fd48a;font-weight:600}
+.spscore{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 4px;padding:10px 8px;border-radius:14px;background:#c9a75e1a;border:1px solid #c9a75e44;text-align:center}
+.spscore b{display:block;font-size:18px;color:var(--gold-hi,#e7cf96)}.spscore small{font-size:11px;opacity:.8}
+.spscore .sphid{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#1d070c;padding:0 8px;font-size:10.5px;white-space:nowrap}
+.stbar{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 12px;margin-bottom:6px;scrollbar-width:none}.stbar::-webkit-scrollbar{display:none}
+.stit{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;width:66px;background:none;border:0;color:inherit;cursor:pointer;position:relative;padding:0}
+.stit .scav,.stit .scavw{box-shadow:0 0 0 2px #8a7a6a88,0 0 0 4px #1d070c}
+.stit.nw .scav{box-shadow:0 0 0 2.5px #e7cf96,0 0 0 4.5px #1d070c,0 0 0 6px #c9a75e}
+.stit small{font-size:11px;max-width:66px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
+.stit .stplus,.stnew{position:absolute;top:30px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--gold,#c9a75e);color:#1d070c;font-style:normal;font-weight:800;display:grid;place-items:center;font-size:15px;border:2px solid #1d070c}
+.stit .stnew{position:static;width:44px;height:44px;font-size:22px;border:1px dashed #c9a75e;background:transparent;color:var(--gold,#c9a75e)}
+.scpx.scpst2{white-space:pre-line}
+#stSheet{position:fixed;inset:0;z-index:90;background:#0009;display:none;align-items:flex-end;justify-content:center}#stSheet.on{display:flex}
+.stsh{position:relative;width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--paper2,#2a0d14);color:var(--ivory,#f4ead8);border-radius:20px 20px 0 0;padding:22px 18px 26px;border-top:1px solid #c9a75e55}
+.stsh textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid #c9a75e66;background:#ffffff12;color:inherit}
+.stck{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:14.5px;line-height:1.35;cursor:pointer}.stck input{margin-top:3px;accent-color:#c9a75e;width:18px;height:18px;flex:none}
+.stprev{white-space:pre-wrap;font:inherit;font-size:13.5px;background:#c9a75e1a;border:1px solid #c9a75e44;border-radius:12px;padding:10px 12px;margin:0 0 8px}
+#stView{position:fixed;inset:0;z-index:95;display:none;background:#000}#stView.on{display:block}
+.stv{position:absolute;inset:0;display:flex;flex-direction:column;color:#fff;background:radial-gradient(120% 90% at 20% 10%,hsl(var(--h) 45% 32%),hsl(calc(var(--h) + 40) 50% 12%) 70%,#0b0306);padding:max(10px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
+.stbars{display:flex;gap:4px}.stbars i{flex:1;height:3px;border-radius:2px;background:#ffffff40;overflow:hidden}.stbars i b{display:block;height:100%;width:0;background:#fff}
+.stbars i.done b{width:100%}.stbars i.cur b{animation:stfill 7s linear forwards}@keyframes stfill{to{width:100%}}
+.stv header{display:flex;align-items:center;gap:10px;margin-top:10px}.stv header b{display:block}.stv header small{opacity:.75;font-size:12px}
+.stx{margin-left:auto;background:none;border:0;color:#fff;font-size:30px;line-height:1;cursor:pointer;padding:0 4px}
+.stbody{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:0}
+.sttx{font-family:var(--serif,Georgia,serif);font-size:clamp(20px,5.6vw,28px);line-height:1.4;text-align:center;white-space:pre-line;max-width:560px;text-shadow:0 2px 10px #0006}
+.stimg{max-width:100%;max-height:45vh;border-radius:14px}
+.stnav{position:absolute;top:0;bottom:0;width:32%;background:none;border:0;cursor:pointer;z-index:1}.stnav.prev{left:0}.stnav.next{right:0}
+.stv footer{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}.stv footer .scb{position:relative;z-index:2}.stme{opacity:.85;font-size:14px}
 .rmform .rmmic{min-height:48px;padding:0;font-size:20px}
 .rmform.rec .rmmic{background:#b3261e;border-color:#b3261e;color:#fff;font-size:18px}
 .rmrec{display:flex;align-items:center;gap:8px;min-width:0;padding:0 10px;border-radius:12px;border:1px solid #b3261e88;background:#b3261e22;color:var(--ivory)}
@@ -3802,7 +3832,8 @@ const socVb=v=>v?`<i class="scver" title="Compte vérifié : ${esc(v)}">✓</i>`
 const socNm=u=>esc(socName(u))+socVb(u.v);
 function socAv(u,cls){const c=['#8a3a1f','#2f6a48','#1f5f8b','#6b2a4a','#74391b','#42362b'][parseInt(String(u.id||u.a||'0').slice(0,4),16)%6];
   const ini=esc((u.n||u.an||u.p||u.ap||'?').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase()),id=u.id||u.a;
-  return u.ph?`<img class="scav ${cls||''}" src="${SAPI}ph/${id}.jpg?v=${u.ph}" alt="" loading="lazy">`:`<span class="scav ${cls||''}" style="background:${c}">${ini}</span>`}
+  const av=u.ph?`<img class="scav ${cls||''}" src="${SAPI}ph/${id}.jpg?v=${u.ph}" alt="" loading="lazy">`:`<span class="scav ${cls||''}" style="background:${c}">${ini}</span>`;
+  return u.on?`<span class="scavw">${av}<i class="scon" title="En ligne"></i></span>`:av}
 const socTime=t=>{const d=new Date(t),n=new Date(),s=(n-d)/1000;if(s<60)return 'à l’instant';if(s<3600)return 'il y a '+Math.floor(s/60)+' min';
   return d.toDateString()===n.toDateString()?d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
 const socTxt=x=>esc(x).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener nofollow ugc">$1</a>');
@@ -3876,7 +3907,7 @@ function socRcScreen(){const c=SOC.rcPend;
    <button class="btn" id="scRcGo" disabled>Continuer</button></div>`}
 
 /* ---------- rafraîchissement ---------- */
-async function socRefresh(){if(!SOC.tok)return;socGeoAuto();try{const j=await sapi('poll');Object.assign(SOC,{conv:j.conv,rqs:j.rqs,req:j.req,unread:j.unread,unrq:j.unrq,modn:j.modn||0});if(typeof j.ntn==='number'){SOC.ntOk=true;SOC.ntn=j.ntn}else{SOC.ntOk=false;SOC.ntn=0}socBadge();socAdmCheck();
+async function socRefresh(){if(!SOC.tok)return;socGeoAuto();try{const j=await sapi('poll',{hp:S.hpr?1:0});Object.assign(SOC,{conv:j.conv,rqs:j.rqs,req:j.req,unread:j.unread,unrq:j.unrq,modn:j.modn||0});if(typeof j.ntn==='number'){SOC.ntOk=true;SOC.ntn=j.ntn}else{SOC.ntOk=false;SOC.ntn=0}socBadge();socAdmCheck();
   if(SOC.open&&!SOC.scr&&!SOC.rcPend){socTabs();if(SOC.tab==='msg')socMsgList()}}catch(e){}}
 
 /* ---------- fil d'actualité ---------- */
@@ -3885,16 +3916,68 @@ async function socFeed(){const b=$('scBody'),m=SOC.me;
      <div id="scPprev"></div><div class="sccompb"><label class="scb" for="scPimg">📷 Photo</label><input type="file" id="scPimg" accept="image/*" hidden>
      <select id="scPvis" aria-label="Visibilité"><option value="all">🌍 Tous les membres</option><option value="f">👥 Mes contacts</option></select><button class="btn" id="scPgo">Publier</button></div></div></form>
    ${socNtfBar()}${m.rc?'':'<button class="scwarn" data-sct="pr">⚠️ Créez votre code de récupération de mot de passe (Profil)</button>'}
-   <div id="scFeed">${SOC.feed.ok?socPosts(SOC.feed.l):'<p class="rmwait">Chargement du fil…</p>'}</div><div id="scMore"></div>`;
+   <div id="scStories"></div><div id="scFeed">${SOC.feed.ok?socPosts(SOC.feed.l):'<p class="rmwait">Chargement du fil…</p>'}</div><div id="scMore"></div>`;stDraw();
   try{const j=await sapi('feed');SOC.feed={l:j.l,next:j.next,ok:true};socFeedDraw()}catch(e){const f=$('scFeed');if(f&&!SOC.feed.ok)f.innerHTML=`<p class="rmwait">${esc(e.message)}</p>`}}
-function socFeedDraw(){const f=$('scFeed');if(!f)return;
+function socFeedDraw(){stDraw();const f=$('scFeed');if(!f)return;
   f.innerHTML=SOC.feed.l.length?socPosts(SOC.feed.l):'<p class="rmwait">Le fil est vide. Soyez le premier à publier !</p>';
   $('scMore').innerHTML=SOC.feed.next?'<button class="btn line" id="scMoreB">Voir plus de publications</button>':''}
-const socPosts=L=>L.map(p=>socPost(p)).join('');
+const socPosts=L=>L.filter(p=>!(stIs(p)&&Date.now()-p.t>864e5)).map(p=>socPost(p)).join('');
+/* ---------- statuts : comme des stories, visibles 24 heures en haut du fil ---------- */
+const STTAG='\n#statut';
+const stIs=p=>!!p&&(p.st===1||String(p.x||'').endsWith(STTAG));
+const stTxt=x=>String(x||'').replace(/\n#statut$/,'');
+const stSeen=()=>{try{return JSON.parse(localStorage.getItem('lk.stseen')||'{}')}catch(e){return {}}};
+function stMark(k){const o=stSeen(),now=Date.now();o[k]=now;for(const x in o)if(now-o[x]>2*864e5)delete o[x];try{localStorage.setItem('lk.stseen',JSON.stringify(o))}catch(e){}}
+function stGroups(){const L=((SOC.feed&&SOC.feed.l)||[]).filter(p=>stIs(p)&&Date.now()-p.t<=864e5),G=new Map(),me=SOC.me&&SOC.me.id;
+  for(const p of L.slice().sort((a,b)=>a.t-b.t)){const g=G.get(p.a.id)||{a:p.a,l:[]};g.l.push(p);G.set(p.a.id,g)}
+  const sn=stSeen(),A=[...G.values()].map(g=>Object.assign(g,{nw:g.l.some(p=>!sn[p.k]),t:g.l[g.l.length-1].t}));
+  return {mine:A.find(g=>g.a.id===me),others:A.filter(g=>g.a.id!==me).sort((a,b)=>(b.nw-a.nw)||(b.t-a.t))}}
+function stDraw(){const box=$('scStories');if(!box||!SOC.me)return;const {mine,others}=stGroups(),m=SOC.me;
+  const it=(g,lbl,cls)=>`<button class="stit${g&&g.nw?' nw':''}${cls||''}" ${g?`data-st="${g.a.id}"`:'data-stnew="1"'} aria-label="${esc(lbl)}">${socAv(g?g.a:m)}${g?'':'<i class="stplus">+</i>'}<small>${esc(lbl)}</small></button>`;
+  box.innerHTML=`<div class="stbar">${mine?it(mine,'Mon statut'):it(null,'Mon statut',' add')}${mine?'<button class="stit add2" data-stnew="1" aria-label="Ajouter un statut"><span class="scav stnew">+</span><small>Ajouter</small></button>':''}${others.map(g=>it(g,String(g.a.n||g.a.p||'').split(/\s+/)[0])).join('')}</div>`}
+function stProg(){const s=socSum(),L=[`🏅 ${RANKS[s.rk][1]} · niveau ${ROMAN[s.rk]}`,`⭐ ${nf(s.xp)} XP · ${nf(s.na)} article${s.na>1?'s':''} maîtrisé${s.na>1?'s':''}`];
+  if(s.tm)L.push(`📚 ${s.tm} tome${s.tm>1?'s':''} maîtrisé${s.tm>1?'s':''} à 70 % ou plus`);if(s.st)L.push(`🔥 Série de ${s.st} jour${s.st>1?'s':''}`);return L.join('\n')}
+function stNew(){let o=$('stSheet');if(!o){o=document.createElement('div');o.id='stSheet';o.setAttribute('role','dialog');o.setAttribute('aria-label','Nouveau statut');document.body.appendChild(o)}
+  o.innerHTML=`<div class="stsh"><button class="welx" id="stShX" aria-label="Fermer">×</button><h2>Nouveau statut</h2><p class="dnote">Votre statut reste 24 heures en haut du fil, puis disparaît.</p>
+   <div class="dfield"><label for="stTx">Votre message</label><textarea id="stTx" maxlength="600" rows="3" placeholder="Ex. Tome LII terminé, prochaine étape : la fiscalité CEMAC !"></textarea></div>
+   <label class="stck"><input type="checkbox" id="stPg" checked> Afficher ma progression : rang, niveau, score et série</label>
+   <pre class="stprev" id="stPv">${esc(stProg())}</pre>
+   <div class="dfield"><label for="stVis">Qui peut le voir</label><select id="stVis"><option value="all">🌍 Tous les membres</option><option value="f">👥 Mes contacts</option></select></div>
+   <button class="btn" id="stGo" style="width:100%;margin-top:10px">Publier mon statut</button></div>`;
+  o.classList.add('on');$('stPg').onchange=e=>{$('stPv').hidden=!e.target.checked}}
+function stClose(){const o=$('stSheet');if(o)o.classList.remove('on')}
+async function stPublish(){const tx=($('stTx').value||'').trim(),pg=$('stPg').checked;if(!tx&&!pg){toast('Écrivez un message ou affichez votre progression');return}
+  const x=(tx+(pg?(tx?'\n\n':'')+stProg():'')).slice(0,1990)+STTAG,b=$('stGo');b.disabled=true;
+  try{const j=await sapi('post',{x,vis:$('stVis').value,st:1});SOC.feed.l.unshift(j.p);stClose();socFeedDraw();toast('Statut publié pour 24 heures')}catch(e){toast(e.message)}finally{b.disabled=false}}
+let STV=null;
+function stOpen(uid){const {mine,others}=stGroups(),A=(mine?[mine]:[]).concat(others),gi=A.findIndex(g=>g.a.id===uid);if(gi<0)return;
+  const g=A[gi],sn=stSeen();let i=g.l.findIndex(p=>!sn[p.k]);if(i<0)i=0;STV={A,gi,i};stShow()}
+function stShow(){clearTimeout(STV&&STV.tm);if(!STV)return;const {A,gi,i}=STV,g=A[gi];if(!g)return stEnd();const p=g.l[i];if(!p)return stEnd();stMark(p.k);
+  let o=$('stView');if(!o){o=document.createElement('div');o.id='stView';o.setAttribute('role','dialog');o.setAttribute('aria-label','Statut');document.body.appendChild(o)}
+  const hue=parseInt(String(g.a.id).slice(0,4),16)%360,me=SOC.me&&g.a.id===SOC.me.id;
+  o.innerHTML=`<div class="stv" style="--h:${hue}"><div class="stbars">${g.l.map((x,j)=>`<i class="${j<i?'done':j===i?'cur':''}"><b></b></i>`).join('')}</div>
+   <header><span data-prof="${g.a.id}">${socAv(g.a,'sm')}</span><span><b>${socNm(g.a)}</b><small>${socTime(p.t)}</small></span><button class="stx" id="stX" aria-label="Fermer">×</button></header>
+   <div class="stbody"><button class="stnav prev" data-stnav="-1" aria-label="Précédent"></button><div class="sttx">${socTxt(stTxt(p.x))}</div>${p.img?`<img class="stimg" src="${SAPI}pi/${p.k}.jpg" alt="">`:''}<button class="stnav next" data-stnav="1" aria-label="Suivant"></button></div>
+   <footer>${me?`<span class="stme">👍 ${p.nl||0} · 💬 ${p.nc||0}</span><button class="scb" data-stdel="${p.k}">Supprimer</button>`:`<button class="scb${p.lk?' on':''}" data-stlike="${p.k}">👍 J'aime${p.nl?' · '+p.nl:''}</button><button class="scb ok" data-chat="${g.a.id}">Répondre</button>`}</footer></div>`;
+  o.classList.add('on');STV.tm=setTimeout(()=>stStep(1),7000)}
+function stStep(d){if(!STV)return;const g=STV.A[STV.gi];STV.i+=d;
+  if(STV.i>=g.l.length){STV.gi++;STV.i=0}else if(STV.i<0){STV.gi--;if(STV.gi<0)return stEnd();STV.i=STV.A[STV.gi].l.length-1}
+  if(STV.gi>=STV.A.length)return stEnd();stShow()}
+function stEnd(){if(STV)clearTimeout(STV.tm);STV=null;const o=$('stView');if(o){o.classList.remove('on');o.innerHTML=''}stDraw()}
+document.addEventListener('click',async e=>{const t=e.target;
+  if(t.closest('#stShX'))return stClose();if(t.closest('#stGo'))return stPublish();
+  const v=t.closest('#stView');if(!v)return;
+  if(t.closest('#stX'))return stEnd();
+  const nv=t.closest('[data-stnav]');if(nv)return stStep(+nv.dataset.stnav);
+  const lk=t.closest('[data-stlike]');if(lk){const k=lk.dataset.stlike;lk.disabled=true;try{const j=await sapi('like',{k});const p=socFindPost(k);if(p){p.nl=j.nl;p.lk=j.lk}lk.classList.toggle('on',!!j.lk);lk.textContent='👍 J\'aime'+(j.nl?' · '+j.nl:'')}catch(x){toast(x.message)}finally{lk.disabled=false}return}
+  const dl=t.closest('[data-stdel]');if(dl){if(!confirm('Supprimer ce statut ?'))return;const k=dl.dataset.stdel;try{await sapi('delpost',{k});SOC.feed.l=SOC.feed.l.filter(x=>x.k!==k);stEnd();socFeedDraw();toast('Statut supprimé')}catch(x){toast(x.message)}return}
+  const ch=t.closest('[data-chat]');if(ch){const id=ch.dataset.chat;stEnd();return socOpenChat(id)}
+  const pf=t.closest('[data-prof]');if(pf){const id=pf.dataset.prof;stEnd();return socGo({k:'prof',id,u:null})}},true);
+document.addEventListener('keydown',e=>{if(!STV)return;if(e.key==='Escape')stEnd();else if(e.key==='ArrowRight')stStep(1);else if(e.key==='ArrowLeft')stStep(-1)});
 function socPost(p,full){const me=SOC.me,can=p.a.id===me.id||me.adm;
   return `<article class="scpost" data-k="${p.k}">
-   <header><span class="scpa" data-prof="${p.a.id}">${socAv(p.a)}<span><b>${socNm(p.a)}</b><small>${socTime(p.t)} · ${p.vis==='f'?'👥 Contacts':'🌍 Public'}</small></span></span><button class="scb" data-pmenu="1" aria-label="Options">⋯</button></header>
-   ${p.x?`<div class="scpx">${socTxt(p.x)}</div>`:''}${p.img?`<img class="scpi" src="${SAPI}pi/${p.k}.jpg" alt="" loading="lazy">`:''}
+   <header><span class="scpa" data-prof="${p.a.id}">${socAv(p.a)}<span><b>${socNm(p.a)}</b><small>${socTime(p.t)} · ${p.vis==='f'?'👥 Contacts':'🌍 Public'}${stIs(p)?' · ⏳ Statut 24 h':''}</small></span></span><button class="scb" data-pmenu="1" aria-label="Options">⋯</button></header>
+   ${p.x?`<div class="scpx${stIs(p)?' scpst2':''}">${socTxt(stTxt(p.x))}</div>`:''}${p.img?`<img class="scpi" src="${SAPI}pi/${p.k}.jpg" alt="" loading="lazy">`:''}
    ${p.nl||p.nc?`<div class="scpst"><span>${p.nl?'👍 '+p.nl:''}</span><span>${p.nc?p.nc+' commentaire'+(p.nc>1?'s':''):''}</span></div>`:''}
    <div class="scpact"><button data-like="1" class="${p.lk?'on':''}">👍 J'aime</button><button data-cfocus="1">💬 Commenter</button></div>
    <div class="sccms">${!full&&p.nc>p.cm.length?`<button class="sclink" data-allcm="1">Voir les ${p.nc} commentaires</button>`:''}
@@ -4103,11 +4186,13 @@ function socProfHead(u){const st=u.st,me=st==='me',ps=SOC.scr&&SOC.scr.u&&SOC.sc
      ${ps&&ps.length?`<button data-spsvc="posts">${SPI(SPIC.posts)}<b>Ses publications</b><small>${ps.length} à lire</small></button>`:''}</div></div>`;
   return `<div class="sp2" data-uid="${u.id}"><div class="spcov" aria-hidden="true"></div>
    <div class="spav">${u.ph?`<button class="spzoom" data-zoom="${u.id}" data-v="${u.ph}" aria-label="Agrandir la photo">${socAv(u,'big')}<i>${SPI(SPIC.zoom)}</i></button>`:socAv(u,'big')}</div>
-   <h2>${socNm(u)}</h2><small class="sppse">@${esc(u.p)}</small>
+   <h2>${socNm(u)}</h2><small class="sppse">@${esc(u.p)}${u.on&&!me?' · <span class="spon">● En ligne</span>':''}</small>
    ${u.v?`<span class="scverl">✓ Compte vérifié · ${esc(u.v)}${u.vo?' · '+esc(u.vo):''}</span>`:''}
    ${u.b?`<p class="spbio">${esc(u.b)}</p>`:''}${info?`<div class="spchips">${info}</div>`:''}
    <div class="spstats"><div><b>${u.nf|0}</b><small>contact${u.nf>1?'s':''}</small></div><div><b>${ps?ps.length:'…'}</b><small>publication${ps&&ps.length>1?'s':''}</small></div><div><b>${esc(since)}</b><small>membre depuis</small></div></div>
-   <div class="spacts">${acts}</div></div>${svc}<h3 class="rmt" id="spPosts">Publications</h3>`}
+   ${socScoreHtml(u,me)}<div class="spacts">${acts}</div></div>${svc}<h3 class="rmt" id="spPosts">Publications</h3>`}
+function socScoreHtml(u,me){const sc=me?socSum():u.sc;if(!sc)return '';const rk=Math.min(RANKS.length-1,sc.rk|0);
+  return `<div class="spscore">${me&&S.hsc?'<small class="sphid">Masqué aux autres membres</small>':''}<div><b>${ROMAN[rk]||rk+1}</b><small>${esc(RANKS[rk][1])}</small></div><div><b>${nf(sc.xp|0)}</b><small>XP</small></div><div><b>${nf(sc.na|0)}</b><small>articles maîtrisés</small></div><div><b>${sc.st|0}</b><small>jour${(sc.st|0)>1?'s':''} de série</small></div></div>`}
 function socZoom(id,v){let z=$('phz');if(!z){z=document.createElement('div');z.id='phz';z.setAttribute('role','dialog');z.setAttribute('aria-label','Photo de profil');document.body.appendChild(z);
     z.addEventListener('click',()=>z.classList.remove('on'));document.addEventListener('keydown',e=>{if(e.key==='Escape')z.classList.remove('on')})}
   z.innerHTML=`<img src="${SAPI}ph/${esc(id)}.jpg?v=${esc(v)}" alt="Photo de profil"><button aria-label="Fermer">×</button>`;z.classList.add('on')}
@@ -4137,6 +4222,10 @@ function socProfile(){const m=SOC.me,b=$('scBody');
    <div class="dfield"><label for="scY">Pays</label><input id="scY" maxlength="30" data-cbx="pays" autocomplete="off" placeholder="Choisir ou rechercher un pays" value="${esc(m.pays)}"></div>
    <div class="dfield"><label for="scE">Établissement</label><input id="scE" maxlength="90" data-cbx="ec" autocomplete="off" value="${esc(m.ec||'')}" placeholder="Choisir ou rechercher : Omar Bongo, UCAD…"></div>
    <button class="btn" id="scSave">Enregistrer le profil</button>
+   <h3 class="rmt">Confidentialité</h3>
+   <label class="stck"><input type="checkbox" id="scHsc" ${S.hsc?'':'checked'}> Montrer mon niveau et mon score sur mon profil</label>
+   <label class="stck"><input type="checkbox" id="scHpr" ${S.hpr?'':'checked'}> Montrer le point vert quand je suis en ligne</label>
+   <p class="dnote">Le niveau, le score et le point vert s'affichent chez les autres membres après la mise à jour du serveur prévue le 8 janvier.</p>
    <h3 class="rmt">Vérification du compte</h3>${socVerHtml(m)}
    <h3 class="rmt">Compte et sécurité</h3>
    <p class="dnote">À proximité : ${m.vis?'<b>visible</b>':'non visible'}. Votre profil (photo, nom, présentation, niveau, pays) et vos publications publiques sont visibles des autres membres.</p>
@@ -4349,17 +4438,23 @@ let socSyncH='';
 function socRedGet(){const o={};let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('leks-red-')){const v=localStorage.getItem(k)||'';if(n+v.length>40000)continue;n+=v.length;o[k.slice(9)]=v}}}catch(e){}return o}
 function socRedPut(r){if(!r||typeof r!=='object')return;try{for(const[k,v]of Object.entries(r))if(/^[\w-]{1,80}$/.test(k)&&typeof v==='string'&&!localStorage.getItem('leks-red-'+k))localStorage.setItem('leks-red-'+k,v)}catch(e){}}
 const socPay=()=>Object.assign({},S,{_red:socRedGet()});
+/* niveau et score montrés aux autres membres (sauf si masqués dans Profil › Confidentialité) */
+function socSum(){const na=Object.keys(S.ok||{}).filter(id=>Q.some(q=>q.id===id)).length,tm=Object.keys(T).filter(k=>{const[m,n]=mastery(k);return n&&m/n>=.7}).length;
+  return {xp:Math.round(S.xp||0),rk:rank(),na,st:streakNow(),tm,hs:S.hsc?1:0}}
+let socHereOff=false;
+async function socHere(){if(!SOC.tok||document.hidden||socHereOff)return;try{await sapi('here',{hp:S.hpr?1:0})}catch(e){if(e.status===400||e.status===404)socHereOff=true}}
+setInterval(socHere,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)socHere()});
 async function socSyncDown(){if(!SOC.tok)return;try{const j=await sapi('pget');
   if(j.p&&j.p._red){socRedPut(j.p._red);delete j.p._red}
   if(j.p&&typeof j.p.xp==='number'){const m=syMergeObj(S,j.p);if(m.ok&&m.miss)for(const k of Object.keys(m.ok))delete m.miss[k];
     const changed=JSON.stringify(m)!==JSON.stringify(S);Object.assign(S,m);save();if(changed){try{renderTop();renderShelf();renderCab()}catch(e){}toast('Progression du compte récupérée ✓')}}
   await socSyncUp(true)}catch(e){}}
 async function socSyncUp(force){if(!SOC.tok)return false;const p=socPay(),h=JSON.stringify(p);if(!force&&h===socSyncH)return true;
-  try{await sapi('pput',{p});socSyncH=h;return true}catch(e){
+  try{await sapi('pput',{p,sum:socSum()});socSyncH=h;return true}catch(e){
     if(e.message==='Pas de connexion Internet.'||!Object.keys(p._red||{}).length)return false;
-    try{await sapi('pput',{p:S});socSyncH=h;return true}catch(e2){return false}}}
+    try{await sapi('pput',{p:S,sum:socSum()});socSyncH=h;return true}catch(e2){return false}}}
 setInterval(()=>{if(!document.hidden)socSyncUp()},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden||!SOC.tok)return;const p=socPay(),h=JSON.stringify(p);if(h!==socSyncH){try{fetch(SAPI+'pput',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Authorization:'Bearer '+SOC.tok},body:JSON.stringify({p})});socSyncH=h}catch(e){}}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden||!SOC.tok)return;const p=socPay(),h=JSON.stringify(p);if(h!==socSyncH){try{fetch(SAPI+'pput',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Authorization:'Bearer '+SOC.tok},body:JSON.stringify({p,sum:socSum()})});socSyncH=h}catch(e){}}});
 /* à la déconnexion, la progression et les saisies quittent le téléphone : elles restent sur le compte */
 function socWipeLocal(){try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k===KEY||(k&&k.startsWith('leks-red-')))ks.push(k)}ks.forEach(k=>localStorage.removeItem(k))}catch(e){}}
 /* profil complet après connexion : nom, présentation, établissement, etc. relus sur la fiche publique si la connexion ne les renvoie pas */
@@ -4462,6 +4557,8 @@ $('soc').addEventListener('click',async e=>{const t=e.target;
   if(t.closest('#scPrevX')){SOC.pimg=null;$('scPprev').innerHTML='';return}
   const pf=t.closest('[data-prof]');if(pf&&!t.closest('button:not([data-prof])')){const id=pf.dataset.prof;if(SOC.scr&&SOC.scr.k==='prof'&&SOC.scr.id===id)return;return socGo({k:'prof',id,u:null})}
 
+  if(t.closest('[data-stnew]'))return stNew();
+  {const sb=t.closest('[data-st]');if(sb)return stOpen(sb.dataset.st)}
   if(t.closest('#scNtf'))return socNtfOn();
   if(t.closest('#scNMgo')){const b=t.closest('#scNMgo');b.disabled=true;try{const j=await sapi('setmail',{em:$('scNM').value.trim()});SOC.vmail={sent:!!j.sent};socRender()}catch(x){toast(x.message);b.disabled=false}return}
   if(t.closest('#scVMgo')){const b=t.closest('#scVMgo');b.disabled=true;try{await sapi('verifymail',{code:$('scVM').value});SOC.vmail=null;toast('Adresse e-mail confirmée ✓');socRender()}catch(x){toast(x.message);b.disabled=false}return}
@@ -4518,6 +4615,8 @@ $('soc').addEventListener('submit',async e=>{e.preventDefault();const f=e.target
     if(m==='up')socPaysFromAcc($('scY').value);
     toast(m==='up'?'Bienvenue ! Notez votre code de récupération':m==='in'?'Connecté':'Nouveau mot de passe enregistré');socRender();socRefresh();socLive();socPushLink();socBadge();socSyncDown();socMeFill();try{localStorage.setItem('lk.welok','1')}catch(_){}}
   catch(x){formErr(btn,x.message||'Échec. Réessayez.')}finally{btn.disabled=false}});
+$('soc').addEventListener('change',e=>{const t=e.target;if(t.id==='scHsc'){S.hsc=!t.checked;save();socSyncUp(true);toast(t.checked?'Niveau et score visibles':'Niveau et score masqués')}
+  if(t.id==='scHpr'){S.hpr=!t.checked;save();socHereOff=false;socHere();toast(t.checked?'Point vert visible':'Point vert masqué')}});
 $('soc').addEventListener('input',e=>{const t=e.target;if(t.id==='scZ'&&SOC.scr&&SOC.scr.k==='crop'){SOC.scr.z=+t.value;socCropDraw();return}if(t.id==='scQ'){clearTimeout(scQT);scQT=setTimeout(()=>socSearch(t),/^@\S?$/.test(t.value.trim())?0:350)}if(t.id==='scMQ'){clearTimeout(scMQT);scMQT=setTimeout(()=>socModSearch(t.value),350)}
   if(t.id==='scPx'){t.style.height='auto';t.style.height=Math.min(t.scrollHeight,260)+'px'}});
 $('soc').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('scrqs'))SOC.rqOpen=e.target.open},true);
@@ -5897,7 +5996,7 @@ function modErr(e){const m=(e&&e.message)||'',s=e&&e.status;
   if(s===429)return 'Limite atteinte : 10 envois par heure. Réessayez plus tard.';
   return 'Envoi impossible : '+(m||'erreur du serveur')+'.'}
 function formErr(btn,msg){if(!btn)return toast(msg);let e=btn.parentNode.querySelector('.ferr');if(!e){e=document.createElement('p');e.className='ferr';e.setAttribute('role','alert');btn.insertAdjacentElement('beforebegin',e)}e.textContent=msg||'';e.hidden=!msg;if(msg){try{e.scrollIntoView({behavior:'smooth',block:'center'})}catch(x){}try{navigator.vibrate&&navigator.vibrate(60)}catch(x){}}}
-const BUILD='v65';
+const BUILD='v66';
 async function verCheck(){if(document.hidden||inFrame)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||!j.v||j.v===BUILD)return;
   const busy=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||document.querySelector('#play.on,#wel.on');
   if(busy)return;try{if(sessionStorage.getItem('lk.vr')===j.v)return;sessionStorage.setItem('lk.vr',j.v)}catch(x){}try{const g=await navigator.serviceWorker.getRegistration();if(g)await g.update()}catch(x){}location.reload()}catch(x){}}
