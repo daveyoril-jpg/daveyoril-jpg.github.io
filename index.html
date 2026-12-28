@@ -214,7 +214,17 @@ nav.tabs{grid-area:nav;display:grid;grid-template-columns:repeat(7,minmax(0,1fr)
 .rmmsgs p b{display:block;font-size:11.5px;color:var(--gold);margin-bottom:2px}
 .rmmsgs p.mine{align-self:flex-end;background:#c9a75e33;border-radius:14px 14px 4px 14px}
 .rmmsgs p.sys{align-self:center;background:none;color:var(--tx4,#bba792);font-size:12.5px;text-align:center}
-.rmform{display:grid;grid-template-columns:1fr 56px;gap:8px;padding-top:6px}
+.rmform{display:grid;grid-template-columns:1fr 48px 56px;gap:8px;padding-top:6px}
+.rmform .rmmic{min-height:48px;padding:0;font-size:20px}
+.rmform.rec .rmmic{background:#b3261e;border-color:#b3261e;color:#fff;font-size:18px}
+.rmrec{display:flex;align-items:center;gap:8px;min-width:0;padding:0 10px;border-radius:12px;border:1px solid #b3261e88;background:#b3261e22;color:var(--ivory)}
+.rmrec[hidden]{display:none}
+.rmrec i{width:10px;height:10px;border-radius:50%;background:#e5484d;flex:none;animation:rmpulse 1s infinite}
+.rmrec b{font-variant-numeric:tabular-nums}.rmrec small{opacity:.75;font-size:12px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rmrec button{background:none;border:0;color:var(--gold-hi,#e2c784);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:4px}
+@keyframes rmpulse{50%{opacity:.25}}
+.rmmsgs p.rmvc audio{display:block;width:min(240px,62vw);height:38px;margin:2px 0}
+.rmmsgs p.rmvc small{display:block;font-size:11px;opacity:.7}
 .rmform input{font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid #c9a75e66;background:#ffffff12;color:var(--ivory);min-width:0}
 .rmform .btn{min-height:48px;padding:0}
 .dfield{display:grid;gap:8px;margin-top:14px}
@@ -3347,27 +3357,60 @@ async function rmKeys(code){
 async function rmSend(o){const r=RM;if(!r||!r.mq)return;o.f=r.id;o.n=r.name;o.ts=Date.now();
   const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},r.key,te.encode(JSON.stringify(o))));
   const b=new Uint8Array(12+ct.length);b.set(iv);b.set(ct,12);if(!r.mq.pub(r.topic,b))return;
-  if(o.t!=='beat'&&RM===r)rmRecv(o)}
+  if(o.t!=='beat'&&o.t!=='vc'&&RM===r)rmRecv(o)}
 async function rmDecode(b){try{const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},RM.key,b.subarray(12));return JSON.parse(td.decode(pt))}catch(e){return null}}
 const rmCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>RALPHA[x%RALPHA.length]).join('');
 const rmClean=(s,n)=>String(s||'').replace(/[\u0000-\u001f]/g,' ').trim().slice(0,n);
 const rmLink=()=>APP_URL+'#salle='+RM.code;
+/* messages vocaux : enregistrés sur le téléphone, chiffrés comme le chat, envoyés en morceaux par le relais, jamais conservés */
+const VCMT=['audio/webm','audio/ogg','audio/mp4','audio/mpeg','audio/aac'],VCMAX=60,VCPART=9000;
+let VR=null;
+function vcMime(){if(!window.MediaRecorder)return null;for(const m of ['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4','audio/aac','audio/webm'])try{if(MediaRecorder.isTypeSupported(m))return m}catch(e){}return ''}
+async function vcStart(){if(VR||!RM)return;const mt=vcMime();
+  if(mt===null||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Ce navigateur ne permet pas d\'enregistrer un vocal');return}
+  if(!RM.mq||!RM.mq.ok){toast('Salle hors ligne : attendez la reconnexion');return}
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){toast('Micro refusé : autorisez-le dans les réglages du navigateur');return}
+  if(!RM){st.getTracks().forEach(t=>t.stop());return}
+  let rec;try{rec=new MediaRecorder(st,Object.assign(mt?{mimeType:mt}:{},{audioBitsPerSecond:16000}))}catch(e){try{rec=new MediaRecorder(st)}catch(e2){st.getTracks().forEach(t=>t.stop());toast('Enregistrement impossible sur ce téléphone');return}}
+  const v={rec,st,ch:[],t0:Date.now(),cancel:false};VR=v;
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)v.ch.push(e.data)};
+  rec.onstop=()=>{clearInterval(v.iv);st.getTracks().forEach(t=>t.stop());if(VR===v)VR=null;rmVcUi();if(v.cancel||!RM)return;
+    const du=Math.min(VCMAX,Math.round((Date.now()-v.t0)/1000));if(du<1){toast('Vocal trop court');return}
+    const type=String(rec.mimeType||mt||'audio/webm').split(';')[0];vcSend(new Blob(v.ch,{type}),du,type)};
+  rec.start(1000);v.iv=setInterval(()=>{const sec=Math.floor((Date.now()-v.t0)/1000),e=$('rmRecT');if(e)e.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');if(sec>=VCMAX)vcStop()},250);
+  try{snd('tick')}catch(e){}rmVcUi()}
+function vcStop(cancel){const v=VR;if(!v)return;v.cancel=!!cancel;try{v.rec.state!=='inactive'?v.rec.stop():v.rec.onstop()}catch(e){}}
+function vcB64(blob){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=ko;r.readAsDataURL(blob)})}
+async function vcSend(blob,du,type){const r=RM;if(!r)return;if(blob.size>250000){toast('Vocal trop long');return}
+  if(!r.mq||!r.mq.ok){toast('Salle hors ligne : vocal non envoyé');return}
+  const b64=await vcB64(blob),N=Math.ceil(b64.length/VCPART),v=Math.random().toString(36).slice(2,10);
+  r.chat.push({f:r.id,n:r.name,au:URL.createObjectURL(blob),du,ts:Date.now()});rmChat();
+  for(let k=0;k<N;k++){if(RM!==r)return;await rmSend({t:'vc',v,k,N,mt:type,du,d:b64.slice(k*VCPART,(k+1)*VCPART)});await new Promise(z=>setTimeout(z,60))}}
+function rmVcRecv(o,f,n){if(f===RM.id||typeof o.v!=='string'||o.v.length>16||typeof o.d!=='string'||o.d.length>VCPART+10)return;
+  const N=o.N|0,k=o.k|0,mt=String(o.mt||'').split(';')[0],du=Math.max(1,Math.min(VCMAX,o.du|0));if(N<1||N>40||k<0||k>=N||!VCMT.includes(mt))return;
+  const B=RM.vcb||(RM.vcb={}),id=f+':'+o.v,now=Date.now();for(const x in B)if(now-B[x].t>120000)delete B[x];
+  const b=B[id]||(B[id]={N,mt,du,p:[],c:0,t:now});if(b.N!==N||b.p[k]!=null)return;b.p[k]=o.d;b.c++;if(b.c<N)return;delete B[id];
+  try{const bin=atob(b.p.join('')),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+    RM.chat.push({f,n,au:URL.createObjectURL(new Blob([u8],{type:mt})),du,ts:o.ts});if(RM.chat.length>200){const x=RM.chat.shift();if(x&&x.au)URL.revokeObjectURL(x.au)}
+    if(RM.tab!=='chat'){RM.unread++;try{snd('tick')}catch(e){}}rmChat()}catch(e){}}
+function rmVcUi(){const f=$('rmF');if(!f)return;const on=!!VR;f.classList.toggle('rec',on);const m=$('rmMic');if(m){m.textContent=on?'■':'🎙️';m.setAttribute('aria-label',on?'Arrêter et envoyer le vocal':'Enregistrer un message vocal')}
+  const r=$('rmRec');if(r)r.hidden=!on;const i=$('rmM');if(i)i.hidden=on}
 
 function openRoom(code){
   closeTome();
   const nm=(S.names&&S.names[0])||'';
   $('room').innerHTML=`<div class="rmh"><button class="cback" id="rmX">‹ Quitter</button><b>Salle en ligne</b><span></span></div>
-   <div class="rmbody"><h2>Jouer en direct avec vos amis</h2><p class="lead">Chacun sur son téléphone : les mêmes questions apparaissent en même temps pour tous, le plus rapide marque le plus de points. Un chat permet de discuter pendant la partie.</p>
+   <div class="rmbody"><h2>Jouer en direct avec vos amis</h2><p class="lead">Chacun sur son téléphone : les mêmes questions apparaissent en même temps pour tous, le plus rapide marque le plus de points. Un chat, avec messages écrits et vocaux, permet de discuter pendant la partie.</p>
    <div class="dfield"><label for="rmN">Votre nom</label><input id="rmN" maxlength="18" autocomplete="nickname" value="${esc(nm)}" placeholder="Votre nom"></div>
    ${code?`<p class="rmjoin">Invitation à la salle <b>${esc(code)}</b></p><button class="btn" id="rmJoin" data-c="${esc(code)}">Rejoindre la salle</button>`:
    `<button class="btn" id="rmNew">Créer une salle</button>
    <div class="rmor">ou</div>
    <div class="dfield"><label for="rmC">Code reçu d'un ami</label><input id="rmC" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Ex. K7M2QX" style="text-transform:uppercase;letter-spacing:.2em"></div>
    <button class="btn line" id="rmJoin">Rejoindre avec le code</button>`}
-   <p class="dnote">Il faut une connexion Internet. Les messages et les réponses sont chiffrés de bout en bout avec le code de la salle ; ils transitent par un relais public et ne sont pas conservés. Ne partagez pas d'informations personnelles dans le chat.</p></div>`;
+   <p class="dnote">Il faut une connexion Internet. Les messages et les réponses sont chiffrés de bout en bout avec le code de la salle ; ils transitent par un relais public et ne sont pas conservés. Les vocaux durent une minute au plus. Ne partagez pas d'informations personnelles dans le chat.</p></div>`;
   $('room').classList.add('on');document.body.classList.add('rmopen');snd('page');
 }
-function closeRoom(){if(RM){const r=RM;clearInterval(r.beat);clearTimeout(r.tq);rmSend({t:'bye'}).catch(()=>{}).finally(()=>setTimeout(()=>{if(r.mq)r.mq.close()},300));RM=null}
+function closeRoom(){if(VR)vcStop(true);if(RM)RM.chat.forEach(c=>{if(c.au)URL.revokeObjectURL(c.au)});if(RM){const r=RM;clearInterval(r.beat);clearTimeout(r.tq);rmSend({t:'bye'}).catch(()=>{}).finally(()=>setTimeout(()=>{if(r.mq)r.mq.close()},300));RM=null}
   $('room').classList.remove('on');document.body.classList.remove('rmopen');$('room').innerHTML='';
   if(location.hash.startsWith('#salle='))history.replaceState(null,'',location.pathname+location.search)}
 async function enterRoom(code,host){
@@ -3403,6 +3446,7 @@ function rmRecv(o){
   switch(o.t){
     case 'hello':if(o.h&&!RM.host)RM.hostId=f;rmRender();break;
     case 'bye':if(RM.pl[f]){RM.pl[f].gone=true;rmSys(`${n} a quitté la salle`);if(RM.host)rmRoster();rmRender()}if(f===RM.hostId&&!RM.host)rmSys('L\'hôte a quitté la salle. Créez une nouvelle salle pour rejouer.');break;
+    case 'vc':rmVcRecv(o,f,n);break;
     case 'chat':{const m=rmClean(o.m,300);if(!m)return;RM.chat.push({f,n,m,ts:o.ts});if(RM.chat.length>200)RM.chat.shift();if(RM.tab!=='chat'&&f!==RM.id){RM.unread++;try{snd('tick')}catch(e){}}rmChat();break}
     case 'roster':if(RM.host)return;RM.hostId=f;
       if(Array.isArray(o.p)){const seen=new Set();o.p.slice(0,30).forEach(([id,pn,s,g])=>{id=String(id);seen.add(id);const p=RM.pl[id]||(RM.pl[id]={});p.n=rmClean(pn,18)||'Joueur';p.s=+s||0;p.g=+g||0;p.gone=false;p.seen=p.seen||Date.now()});
@@ -3483,15 +3527,15 @@ function rmRender(){if(!RM)return;
      <ol class="rmsc fin">${rk.map(([id,n,s,g],i)=>`<li class="${id===RM.id?'me':''}"><span>${i===0?'🏆 ':''}${esc(rmClean(n,18))}</span><small>${+g||0} bonne${g>1?'s':''} réponse${g>1?'s':''}</small><b>${nf(+s||0)}</b></li>`).join('')}</ol>
      ${RM.host?'<button class="btn" id="rmAgain">Nouvelle partie</button>':'<p class="rmwait">L\'hôte peut lancer une nouvelle partie.</p>'}`;
   }
-  const chat=`<div class="rmchat"><div class="rmmsgs" id="rmMsgs"></div><form id="rmF" class="rmform"><input id="rmM" maxlength="300" autocomplete="off" placeholder="Écrire un message…" aria-label="Message"><button class="btn" aria-label="Envoyer">➤</button></form></div>`;
+  const chat=`<div class="rmchat"><div class="rmmsgs" id="rmMsgs"></div><form id="rmF" class="rmform"><input id="rmM" maxlength="300" autocomplete="off" placeholder="Écrire un message…" aria-label="Message"><span class="rmrec" id="rmRec" hidden><i></i><b id="rmRecT">0:00</b><small>Vocal en cours</small><button type="button" id="rmRecX">Annuler</button></span><button type="button" class="btn line rmmic" id="rmMic" aria-label="Enregistrer un message vocal">🎙️</button><button class="btn" aria-label="Envoyer">➤</button></form></div>`;
   $('room').innerHTML=`<div class="rmh"><button class="cback" id="rmX">‹ Quitter</button><b>Salle ${RM.code}</b><span></span></div>${tabs}<div class="rmbody">${RM.tab==='game'?body:chat}</div>`;
-  rmHead();if(RM.tab==='chat'){rmChat();RM.unread=0;const b=$('room').querySelector('.bdg');if(b)b.remove()}
+  rmHead();if(RM.tab==='chat'){rmChat();rmVcUi();RM.unread=0;const b=$('room').querySelector('.bdg');if(b)b.remove()}
   if(RM.host&&$('rmSrc'))$('rmSrc').value=RM.cfg.src;
   rmTick();
 }
 function rmChat(){if(!RM)return;if(RM.tab!=='chat'){const t=$('room').querySelector('[data-tab=chat]');if(t)t.innerHTML='Chat'+(RM.unread?` <i class="bdg">${RM.unread}</i>`:'');return}
   const m=$('rmMsgs');if(!m)return;
-  m.innerHTML=RM.chat.length?RM.chat.map(c=>c.sys?`<p class="sys">${esc(c.m)}</p>`:`<p class="${c.f===RM.id?'mine':''}"><b>${esc(c.n)}</b>${esc(c.m)}</p>`).join(''):'<p class="sys">Aucun message pour l\'instant. Dites bonjour !</p>';
+  m.innerHTML=RM.chat.length?RM.chat.map(c=>c.sys?`<p class="sys">${esc(c.m)}</p>`:c.au?`<p class="${c.f===RM.id?'mine ':''}rmvc"><b>${esc(c.n)}</b><audio controls preload="metadata" src="${c.au}"></audio><small>🎙️ Vocal · ${c.du} s</small></p>`:`<p class="${c.f===RM.id?'mine':''}"><b>${esc(c.n)}</b>${esc(c.m)}</p>`).join(''):'<p class="sys">Aucun message pour l\'instant. Dites bonjour !</p>';
   m.scrollTop=m.scrollHeight}
 function rmTick(){cancelAnimationFrame(RM&&RM.raf);if(!RM||!RM.cur||RM.cur.res||RM.st!=='play')return;
   const b=$('rmBar');if(b){const f=Math.max(0,(RM.cur.end-Date.now())/(RM.cur.dur*1000));b.style.transform=`scaleX(${f})`;if(f<=0){$('room').querySelectorAll('.rmops button').forEach(x=>x.disabled=true)}}
@@ -3499,6 +3543,8 @@ function rmTick(){cancelAnimationFrame(RM&&RM.raf);if(!RM||!RM.cur||RM.cur.res||
 async function rmInvite(){const url=rmLink(),text=`Rejoins ma salle Leks'Academy pour un quiz en direct ! Code : ${RM.code}`;
   try{if(navigator.share){await navigator.share({title:"Salle Leks'Academy",text,url});return}await navigator.clipboard.writeText(text+' '+url);toast('Lien de la salle copié')}catch(x){try{await navigator.clipboard.writeText(text+' '+url);toast('Lien de la salle copié')}catch(y){toast(url)}}}
 $('room').addEventListener('click',e=>{const t=e.target;
+  if(t.closest('#rmMic')){e.preventDefault();return VR?vcStop():vcStart()}
+  if(t.closest('#rmRecX')){e.preventDefault();return vcStop(true)}
   if(t.closest('#rmX'))return closeRoom();
   if(t.closest('#rmNew'))return enterRoom(rmCode(),true);
   if(t.closest('#rmJoin')){const b=t.closest('#rmJoin');return enterRoom(b.dataset.c||($('rmC')&&$('rmC').value)||'',false)}
@@ -3508,7 +3554,7 @@ $('room').addEventListener('click',e=>{const t=e.target;
   const op=t.closest('[data-o]');if(op)return rmPick(+op.dataset.o);
 });
 $('room').addEventListener('change',e=>{if(RM&&RM.host&&['rmSrc','rmNq','rmDur'].includes(e.target.id)){RM.cfg={src:$('rmSrc').value,nq:+$('rmNq').value,dur:+$('rmDur').value}}});
-$('room').addEventListener('submit',e=>{e.preventDefault();const i=$('rmM');const m=rmClean(i.value,300);if(!m||!RM)return;i.value='';rmSend({t:'chat',m})});
+$('room').addEventListener('submit',e=>{e.preventDefault();if(VR)return vcStop();const i=$('rmM');const m=rmClean(i.value,300);if(!m||!RM)return;i.value='';rmSend({t:'chat',m})});
 /* Générateur de QR code (mode octet, correction M, versions 1 à 10) */
 function qrMake(text){
   const data=Array.from(new TextEncoder().encode(text));
@@ -3876,7 +3922,7 @@ function socPostScreen(){const s=SOC.scr;
 
 /* ---------- messages privés ---------- */
 async function socMsgTab(){const b=$('scBody');
-  b.innerHTML=socNtfBar()+`<div class="dfield"><label for="scQ">Nouveau message</label><input id="scQ" data-for="dm" maxlength="21" autocapitalize="none" autocomplete="off" placeholder="Écrire à… (pseudo)"></div><div id="scRes"></div><div id="scML"></div>`;
+  b.innerHTML=socNtfBar()+`<div class="dfield"><label for="scQ">Nouveau message</label><input id="scQ" data-for="dm" maxlength="21" autocapitalize="none" autocomplete="off" placeholder="Écrire à… (tapez @ pour voir les membres)"></div><div id="scRes"></div><div id="scML"></div>`;
   socMsgList();socRefresh()}
 function socMsgList(){const b=$('scML');if(!b)return;
   const row=c=>`<li data-chat="${c.id}">${socAv(c)}<span><b>${socNm(c)}</b><small>${c.me?'Vous : ':''}${esc(c.x)}</small></span><span class="scmeta"><small>${socTime(c.t)}</small>${c.k?`<i class="bdg">${c.k}</i>`:''}</span></li>`;
@@ -3932,7 +3978,7 @@ function socAmis(){const b=$('scBody');
   (SOC.sub==='near'?socNear:SOC.sub==='sug'?socSuggest:SOC.sub==='mem'?socMembers:socContacts)();socMemStrip()}
 const socRow=(u,btns,sub)=>`<li data-uid="${u.id}"><span data-prof="${u.id}">${socAv(u)}</span><span data-prof="${u.id}"><b>${socNm(u)}</b><small>${sub!=null?sub:'@'+esc(u.p)+(u.niv?' · '+esc(u.niv):'')+(u.pays?' · '+esc(u.pays):'')}</small></span><span class="scbtns">${btns}</span></li>`;
 async function socContacts(){const b=$('scSub');
-  b.innerHTML=`<div class="dfield"><label for="scQ">Rechercher un membre</label><input id="scQ" data-for="ct" maxlength="21" autocapitalize="none" autocomplete="off" placeholder="@pseudo"></div><div id="scRes"></div><div id="scCt"><p class="rmwait">Chargement…</p></div>
+  b.innerHTML=`<div class="dfield"><label for="scQ">Rechercher un membre</label><input id="scQ" data-for="ct" maxlength="21" autocapitalize="none" autocomplete="off" placeholder="Tapez @ pour voir les membres"></div><div id="scRes"></div><div id="scCt"><p class="rmwait">Chargement…</p></div>
    <div class="rmcode" style="margin-top:18px"><small>Votre pseudo</small><b style="font-size:26px;letter-spacing:.04em">@${esc(SOC.me.p)}</b><button class="btn line" id="scShare">Inviter un ami</button></div>`;
   try{const j=await sapi('contacts');
     const sec=(t,L,f)=>L.length?`<h3 class="rmt">${t}</h3><ul class="sclist">${L.map(f).join('')}</ul>`:'';
@@ -3942,8 +3988,16 @@ async function socContacts(){const b=$('scSub');
      +sec('Profils bloqués',j.b,u=>socRow(u,`<button class="scb" data-ca="unblock">Débloquer</button>`)))||'<p class="rmwait">Pas encore de contact. Cherchez un pseudo ci-dessus ou regardez « À proximité ».</p>';
     SOC.req=j.i.length;socBadge();socTabs();socSugStrip()}catch(e){$('scCt').innerHTML=`<p class="rmwait">${esc(e.message)}</p>`}}
 let scQT=null;
-async function socSearch(inp){const r=$('scRes');if(!r)return;const q=inp.value.trim().replace(/^@/,'').toLowerCase(),dm=inp.dataset.for==='dm';if(q.length<2){r.innerHTML='';return}
-  try{const j=await sapi('search',{q});if(!$('scRes'))return;r.innerHTML=j.r.length?`<ul class="sclist">${j.r.map(u=>socRow(u,dm?`<button class="scb ok" data-chat="${u.id}">Écrire</button>`:`<button class="scb ok" data-ca="ask">Ajouter</button><button class="scb" data-chat="${u.id}">Écrire</button>`)).join('')}</ul>`:'<p class="dnote">Aucun pseudo ne commence ainsi.</p>'}catch(e){r.innerHTML=`<p class="dnote">${esc(e.message)}</p>`}}
+/* recherche d'un membre : dès que l'on tape @, les membres déjà inscrits sont proposés, puis filtrés lettre après lettre */
+function socAtMatch(L,q){const f=x=>fold(String(x||''));if(!q)return L.slice();const a=[],b=[];
+  for(const u of L){const p=f(u.p),n=f(u.n);if(p.startsWith(q)||n.startsWith(q)||n.split(/\s+/).some(w=>w.startsWith(q)))a.push(u);else if(p.includes(q)||n.includes(q))b.push(u)}return a.concat(b)}
+async function socSearch(inp){const r=$('scRes');if(!r)return;const raw=inp.value.trim(),at=raw.startsWith('@'),q=fold(raw.replace(/^@+/,'')),dm=inp.dataset.for==='dm';
+  if(!raw||(!at&&q.length<2)){r.innerHTML='';return}
+  const btns=u=>dm?`<button class="scb ok" data-chat="${u.id}">Écrire</button>`:u.st==='f'?`<button class="scb ok" data-chat="${u.id}">Écrire</button>`:u.st==='i'?`<button class="scb ok" data-ca="accept">Accepter</button><button class="scb" data-chat="${u.id}">Écrire</button>`:u.st==='o'?`<button class="scb" data-ca="cancel">Demande envoyée</button>`:`<button class="scb ok" data-ca="ask">Ajouter</button><button class="scb" data-chat="${u.id}">Écrire</button>`;
+  const draw=(L,wait)=>{if(!$('scRes')||inp.value.trim()!==raw)return;r.innerHTML=L.length?`${at&&!q?'<p class="dnote scath">Membres de Leks\'Academy : continuez à taper pour filtrer.</p>':''}<ul class="sclist">${L.slice(0,12).map(u=>socRow(u,btns(u))).join('')}</ul>`:wait?'<p class="rmwait">Recherche…</p>':'<p class="dnote">Aucun membre ne correspond.</p>'};
+  let loc=[];try{const M=await socMemLoad();loc=socAtMatch(M.l,q)}catch(e){}
+  draw(loc,q.length>=2);if(q.length<2)return;
+  try{const j=await sapi('search',{q});const seen=new Set(),L=[];for(const u of (j.r||[]).concat(loc))if(u&&u.id&&!seen.has(u.id)&&(!SOC.me||u.id!==SOC.me.id)){seen.add(u.id);L.push(u)}draw(L)}catch(e){if(loc.length)draw(loc);else if($('scRes')&&inp.value.trim()===raw)r.innerHTML=`<p class="dnote">${esc(e.message)}</p>`}}
 async function socNear(){const b=$('scSub'),me=SOC.me;
   if(!me.vis){b.innerHTML=`<h2>Qui étudie près de vous ?</h2><p class="lead">Rendez-vous visible pour voir les autres membres visibles, du plus proche au plus loin, et être vu d'eux.</p>
    <ul class="scinfo"><li>Désactivé par défaut. Vous pouvez le couper à tout moment.</li><li>Votre position exacte n'est jamais enregistrée ni montrée : seule une zone d'environ 1 km est gardée. Elle s'actualise quand vous ouvrez l'application, et disparaît dès que vous n'êtes plus visible.</li><li>Les autres voient seulement une distance arrondie (« à 3 km », « à environ 50 km »…), jamais votre adresse.</li></ul>
@@ -4464,7 +4518,7 @@ $('soc').addEventListener('submit',async e=>{e.preventDefault();const f=e.target
     if(m==='up')socPaysFromAcc($('scY').value);
     toast(m==='up'?'Bienvenue ! Notez votre code de récupération':m==='in'?'Connecté':'Nouveau mot de passe enregistré');socRender();socRefresh();socLive();socPushLink();socBadge();socSyncDown();socMeFill();try{localStorage.setItem('lk.welok','1')}catch(_){}}
   catch(x){formErr(btn,x.message||'Échec. Réessayez.')}finally{btn.disabled=false}});
-$('soc').addEventListener('input',e=>{const t=e.target;if(t.id==='scZ'&&SOC.scr&&SOC.scr.k==='crop'){SOC.scr.z=+t.value;socCropDraw();return}if(t.id==='scQ'){clearTimeout(scQT);scQT=setTimeout(()=>socSearch(t),350)}if(t.id==='scMQ'){clearTimeout(scMQT);scMQT=setTimeout(()=>socModSearch(t.value),350)}
+$('soc').addEventListener('input',e=>{const t=e.target;if(t.id==='scZ'&&SOC.scr&&SOC.scr.k==='crop'){SOC.scr.z=+t.value;socCropDraw();return}if(t.id==='scQ'){clearTimeout(scQT);scQT=setTimeout(()=>socSearch(t),/^@\S?$/.test(t.value.trim())?0:350)}if(t.id==='scMQ'){clearTimeout(scMQT);scMQT=setTimeout(()=>socModSearch(t.value),350)}
   if(t.id==='scPx'){t.style.height='auto';t.style.height=Math.min(t.scrollHeight,260)+'px'}});
 $('soc').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('scrqs'))SOC.rqOpen=e.target.open},true);
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go==='#communaute')openSoc()});
@@ -5843,7 +5897,7 @@ function modErr(e){const m=(e&&e.message)||'',s=e&&e.status;
   if(s===429)return 'Limite atteinte : 10 envois par heure. Réessayez plus tard.';
   return 'Envoi impossible : '+(m||'erreur du serveur')+'.'}
 function formErr(btn,msg){if(!btn)return toast(msg);let e=btn.parentNode.querySelector('.ferr');if(!e){e=document.createElement('p');e.className='ferr';e.setAttribute('role','alert');btn.insertAdjacentElement('beforebegin',e)}e.textContent=msg||'';e.hidden=!msg;if(msg){try{e.scrollIntoView({behavior:'smooth',block:'center'})}catch(x){}try{navigator.vibrate&&navigator.vibrate(60)}catch(x){}}}
-const BUILD='v64';
+const BUILD='v65';
 async function verCheck(){if(document.hidden||inFrame)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||!j.v||j.v===BUILD)return;
   const busy=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||document.querySelector('#play.on,#wel.on');
   if(busy)return;try{if(sessionStorage.getItem('lk.vr')===j.v)return;sessionStorage.setItem('lk.vr',j.v)}catch(x){}try{const g=await navigator.serviceWorker.getRegistration();if(g)await g.update()}catch(x){}location.reload()}catch(x){}}
